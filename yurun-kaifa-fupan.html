@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为了不手动敲字，我造了个偷听我说话、再替我润色的工具：语润 Yurun 开发复盘</title>
+<meta name="description" content="语润 Yurun 是一个 Windows 全局语音转写 + AI 润色输入工具。这是它的开发复盘，以及一路踩过的托盘崩溃、误吞前文、僵尸占热键等坑。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316a34a'/><text x='16' y='23' font-size='19' font-family='sans-serif' fill='white' text-anchor='middle'>J</text></svg>">
+<style>
+  :root{--bg:#f7f7f5;--surface:#ffffff;--ink:#1f2937;--muted:#6b7280;--line:#e7e5e1;--accent:#16a34a;--accent-ink:#15803d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-decoration:none}a:hover{text-decoration:underline}
+  .site-header{position:sticky;top:0;z-index:20;background:rgba(247,247,245,.82);
+    backdrop-filter:saturate(150%) blur(10px);border-bottom:1px solid var(--line)}
+  .site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:700;font-size:17px}.brand .dot{color:var(--accent)}
+  nav a{margin-left:22px;color:var(--muted);font-size:14px}nav a:hover{color:var(--ink);text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 22px}
+  .post{padding:56px 22px 30px;max-width:720px;margin:0 auto}
+  .post .meta{color:#9aa1ad;font-size:13.5px;margin:0 0 26px}
+  .post h1{font-size:34px;line-height:1.25;margin:0 0 6px;font-weight:800;letter-spacing:-.3px}
+  .post h2{font-size:21px;line-height:1.4;margin:38px 0 10px;font-weight:700}
+  .post p{font-size:17px;color:#374151;margin:14px 0}
+  .post b{font-weight:700;color:#111827}
+  .post code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f0ec;
+    padding:1px 6px;border-radius:5px;font-size:.88em;color:#374151}
+  .post blockquote{margin:20px 0;padding:12px 18px;background:#f3f8f0;border-left:3px solid var(--accent);
+    border-radius:0 10px 10px 0;color:#3f4a3c;font-size:16px}
+  .post .tag{display:inline-block;font-size:12.5px;color:var(--accent-ink);background:#ecfdf3;
+    border:1px solid #cdeccf;padding:3px 10px;border-radius:999px;margin-bottom:18px}
+  .post hr{border:none;border-top:1px solid var(--line);margin:40px 0}
+  .back{margin:34px 0 10px;font-weight:600}
+  footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  @media(max-width:720px){.post h1{font-size:27px}.post p{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">JohnWish<span class="dot">.</span></a>
+    <nav><a href="/#products">产品</a><a href="blog.html">记录</a><a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub</a></nav>
+  </div>
+</header>
+
+<article class="post">
+  <span class="tag">成长记录 · 开发复盘</span>
+  <h1>为了不手动敲字，我造了个偷听我说话、再替我润色的工具：语润 Yurun 开发复盘</h1>
+  <p class="meta">2026-08-16 · JohnWish1590 · 关于一个"写进别人输入框"的工具</p>
+
+  <h2>0. 这种"外部嘴巴"到底在解决什么</h2>
+  <p>大多数 AI 工具——比如各类桌面客户端的"麦克风"按钮——都属于<strong>接收端 LLM</strong>：点麦克风、录音、发送，链条里没有"发送前"的钩子。你只能在发送后才看到结果，没法在输入框里先编辑一下润色后的字。</p>
+  <p>作为一个天天在微信、浏览器、编辑器里敲字的人（顺便，我的正职是基金经理 / 老师），这种"鼠标、键盘在哪里，哪里就是控制台"的执念又一次发作了。我想要的是：<strong>按住一个键说话，松手后，润色过的文字直接出现在当前光标所在的输入框里</strong>——不管是微信聊天框还是浏览器搜索栏。</p>
+  <p>语润（Yurun）就是这个念头的产物。它高度致敬并源自心动网络的 <b>Cindy</b> 开源语音润色框架，以及 <b>dash</b> 极简高效的语音交互设计。润色提示词复刻自 Cindy v17，识别默认走和 Cindy 同款的火山 SAUC 流式协议。说白了，我站在两个优秀作品的肩膀上，把它做成了"外部前置全局工具"。</p>
+
+  <h2>1. 起点：从一份开源致敬开始（v0.1.0）</h2>
+  <p>2026-08-03，第一次整理开源。第一版就把 Cindy 的<strong>悬浮药丸</strong>复刻了：一个 132×50 的极简胶囊气泡，浮在 I 形光标正下方约 10px，亮底界面用浅色 pill、暗底界面用深色 pill（采样光标上方像素亮度决定），不打断工作流。</p>
+  <p>但真正的硬仗是一个<strong>致命的协议 bug</strong>：火山 SAUC 的收尾判定 flags 写成了 <code>0b0011</code>（把中间帧误判成末帧，识别返回空），音频格式 <code>wav</code> 写成了 <code>pcm</code>（裸 PCM 被标记成 WAV，服务端报 invalid WAV）。两个值一改，识别立刻出字。这种 bug 最气人：代码看起来都对，就是不出声。</p>
+  <p>同一版还顺手做了光标抓取三层兜底（Electron / 微信不暴露 caret 时 pill 会飘到屏幕左上角 <code>(0,0)</code>，靠这层兜底救回来）、热键即时触发、允许重叠录音、设置窗字号升级与切 Tab 零抖动、启动器修复。最后还定位了润色延迟的根因：DeepSeek 付费 API 服务端首 token 约 5.3s 占了 98%，瓶颈不在本机——所以<strong>本地模型被我直接排除</strong>：无 GPU，CPU 跑 7B 更慢且质量差。</p>
+
+  <h2>2. 第一道鬼门关：图标与托盘</h2>
+  <p>你以为做一个小工具最麻烦的是算法？不，是图标。</p>
+  <p>0.1.4 先把程序 / 任务栏 / 设置窗三处图标统一成你给的 favicon。结果 0.1.5 任务栏图标又不显示了——根因是有人在 <code>@staticmethod</code> 里用 <code>os.path.abspath(__file__)</code> 解析图标路径，作用域歧义返回了 <code>None</code>，托盘静默降级成透明。改成模块加载时就用 <code>Path(__file__).resolve()</code> 解析并缓存成常量，开发 / 打包两种模式都对了。顺手还把启动那个"按住 \ 键说话"的引导气泡删了——文字显示不全，纯属多余。</p>
+  <p>可 0.1.6 又崩了：上一版把托盘图标从传 PIL Image 改成了传字符串路径，pystray 在后台 <code>setup</code> 线程里对字符串调 <code>.save()</code>，直接 <code>AttributeError: 'str' object has no attribute 'save'</code>，托盘图标彻底不显示。改回传 PIL Image 才罢休。</p>
+  <blockquote>一个图标，前后修了三个版本。现在我算是明白了：凡是"界面上看不见"的 bug，往往最致命——因为你看不到它，它就在后台悄悄占着你的热键。</blockquote>
+
+  <h2>3. 最凶的 bug：润色把前面说的话全吞了（0.1.2 → 0.1.7）</h2>
+  <p>最早是串行的：识别 → 润色（DeepSeek）→ 粘贴，松手要等一次完整 LLM 网络往返才出字。0.1.2 改成异步：先立刻把原文贴进输入框，润色放后台线程，有改动再 <code>replace_paste</code> 原地替换。体感终于顺了。</p>
+  <p>问题出在"替换"这一步。0.1.3 的实现是"<b>Ctrl+Z 撤销刚贴的原文 + Ctrl+V 贴润色版</b>"。实测翻车：<strong>很多输入框——聊天框、浏览器、Electron——的撤销粒度是"整段历史"而不是"最后一次粘贴"</strong>。于是 Ctrl+Z 一按，把你之前说的话全删了，屏幕上只剩润色那句。我曾试过方案 A（Shift+Left 选中原文再覆盖），多句连说场景照样误吃前句，被我否决。</p>
+  <p>最后 0.1.7 拍板方案 B：<strong>干脆不先贴原文</strong>。松手后只显示"正在润色"，润色完成后一次性把最终文本贴进去（润色版或原文）。代价是失去了"松手即出字"的即时感，换来一句承诺：<b>绝不误删你输入框里已有的内容</b>。这是整个项目里最让我后怕的一个 bug——工具本来是为你省事，结果差点在你眼前吃掉你的话。</p>
+
+  <h2>4. 僵尸进程：热键被占，把人卡死（0.1.8）</h2>
+  <p>连测多个版本后，旧的 <code>Yurun.exe</code> 僵尸进程（比如 PID 9288）还活着，占着反引号热键，新启动的实例 <code>RegisterHotKey</code> 失败、弹"热键注册失败"。更要命的是：<strong>如果旧进程活着但任务栏没图标（托盘崩了），你点不到"退出"，新进程也注册失败——人就被彻底卡死，没法用。</strong></p>
+  <p>0.1.8 的单实例锁专治这个：PID 文件法（读旧 PID → 校验进程名属 Yurun 才杀，防 PID 回收误杀别的程序 → 等 0.6s 释放热键 → 写自身 PID），再用 <code>CreateToolhelp32Snapshot</code> 枚举杀掉所有同名 exe，兜底清理那些从没写过 PID 文件的旧版僵尸。设计意图不是"新实例退出"，而是"<b>新实例杀旧、自己接管</b>"——保证你哪怕面对一个没图标的隐形僵尸，双击一次就能把它收掉、新的顶上。</p>
+  <p>顺手把失败文案从一长句缩成"<b>热键被占</b>"四个字（132 宽 pill 装得下，不再被截成"热键注册失"），完整错误码仍写进 <code>yurun.log</code> 方便排查。实战验证：启动前 <code>tasklist</code> 显示 9288 僵尸，启动新 exe 后日志打出"已结束旧 Yurun.exe PID=9288 / 3920"，杀完只剩一个新实例。</p>
+
+  <h2>5. 一些工程上的"小"事</h2>
+  <p>除了上面这些大坑，还有些不起眼但决定体验的细节：<strong>短句直出</strong>（转写 ≤8 个有效中文字直接填，跳过润色省等待）；<strong>重叠录音</strong>（每句独立临时文件，前一句润色途中也能立刻录下一句，无空窗）；<strong>智能跟背景</strong>（采样光标上方像素亮度决定 pill 深浅）。</p>
+  <p>顺便交代一句：这期间大部分代码，是 AI 协作 agent（GLM-5.2、混元3、Cindy）写的。我没有专业编程背景，但我会把问题拆到"哪个函数、改哪一行、根因是什么"这种粒度，剩下的交给它们。这大概就是 2026 年一个非科班者的开发方式——你负责想清楚要什么、踩到什么坑，它们负责把坑填上。</p>
+
+  <h2>6. 写在最后</h2>
+  <p>一个"写进别人输入框"的工具，本质上是在和全网每一个客户端的粘贴 / 撤销实现搏斗。你以为你在做语音识别，其实 90% 的坑在<strong>"怎么把字安全地送进去、又不搞乱别人已有的内容"</strong>。语润现在 v0.1.8，能稳定用了，但它仍然只支持 Windows——依赖 Win32 抓光标和全局热键。Mac 版的梦，留到下次。</p>
+  <p>开源在 <a href="https://github.com/JohnWish1590/Yurun" target="_blank" rel="noopener">github.com/JohnWish1590/Yurun</a>，致敬 Cindy / dash。如果你也受够了"发送后才看到 AI 结果"，欢迎来抄。</p>
+
+  <hr>
+  <p class="back"><a href="blog.html">← 返回成长记录</a> · <a href="/">回到主页</a></p>
+</article>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 JohnWish · 独立开发者</span>
+    <a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</footer>
+</body>
+</html>
