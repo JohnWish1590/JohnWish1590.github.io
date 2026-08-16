@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>为了不手动敲字，我造了个偷听我说话、再替我润色的工具：语润 Yurun 开发复盘</title>
-<meta name="description" content="语润 Yurun 是一个 Windows 全局语音转写 + AI 润色输入工具。这是它的开发复盘，以及一路踩过的托盘崩溃、误吞前文、僵尸占热键等坑。">
+<title>语润 Yurun 开发记：致敬 Cindy 与 dash，以及一场和 5.3 秒的拉锯</title>
+<meta name="description" content="语润 Yurun 是一个 Windows 全局语音转写 + AI 润色输入工具，灵感来自心动网络的 Cindy 与 dashhuang 的交互设计。这是它的开发记：从灵感渊源，到最早润色卡在 5.3 秒的拉锯，再到误吞前文、僵尸占热键等一地鸡毛。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316a34a'/><text x='16' y='23' font-size='19' font-family='sans-serif' fill='white' text-anchor='middle'>J</text></svg>">
 <style>
   :root{--bg:#f7f7f5;--surface:#ffffff;--ink:#1f2937;--muted:#6b7280;--line:#e7e5e1;--accent:#16a34a;--accent-ink:#15803d}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    line-height:1.7;-webkit-font-smoothing:antialiased}
+    line-height:1.75;-webkit-font-smoothing:antialiased}
   a{color:var(--accent-ink);text-decoration:none}a:hover{text-decoration:underline}
   .site-header{position:sticky;top:0;z-index:20;background:rgba(247,247,245,.82);
     backdrop-filter:saturate(150%) blur(10px);border-bottom:1px solid var(--line)}
@@ -20,23 +20,30 @@
   .brand{font-weight:700;font-size:17px}.brand .dot{color:var(--accent)}
   nav a{margin-left:22px;color:var(--muted);font-size:14px}nav a:hover{color:var(--ink);text-decoration:none}
   .wrap{max-width:760px;margin:0 auto;padding:0 22px}
-  .post{padding:56px 22px 30px;max-width:720px;margin:0 auto}
+  .post{padding:52px 22px 30px;max-width:720px;margin:0 auto}
   .post .meta{color:#9aa1ad;font-size:13.5px;margin:0 0 26px}
-  .post h1{font-size:34px;line-height:1.25;margin:0 0 6px;font-weight:800;letter-spacing:-.3px}
-  .post h2{font-size:21px;line-height:1.4;margin:38px 0 10px;font-weight:700}
-  .post p{font-size:17px;color:#374151;margin:14px 0}
+  .post h1{font-size:32px;line-height:1.28;margin:0 0 6px;font-weight:800;letter-spacing:-.3px}
+  .post h2{font-size:22px;line-height:1.4;margin:42px 0 12px;font-weight:700}
+  .post h3{font-size:18px;margin:26px 0 8px;font-weight:700;color:#374151}
+  .post p{font-size:17px;color:#374151;margin:15px 0}
   .post b{font-weight:700;color:#111827}
   .post code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f0ec;
     padding:1px 6px;border-radius:5px;font-size:.88em;color:#374151}
-  .post blockquote{margin:20px 0;padding:12px 18px;background:#f3f8f0;border-left:3px solid var(--accent);
-    border-radius:0 10px 10px 0;color:#3f4a3c;font-size:16px}
+  .post blockquote{margin:22px 0;padding:14px 20px;background:#f3f8f0;border-left:3px solid var(--accent);
+    border-radius:0 10px 10px 0;color:#3f4a3c;font-size:16.5px}
   .post .tag{display:inline-block;font-size:12.5px;color:var(--accent-ink);background:#ecfdf3;
     border:1px solid #cdeccf;padding:3px 10px;border-radius:999px;margin-bottom:18px}
-  .post hr{border:none;border-top:1px solid var(--line);margin:40px 0}
-  .back{margin:34px 0 10px;font-weight:600}
-  footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+  .post .lead{font-size:18.5px;color:#1f2937}
+  .post .dialog{background:#f6f7f9;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:22px 0}
+  .post .dialog p{margin:8px 0;font-size:15.5px;color:#374151}
+  .post .dialog .who{font-weight:700;color:#111827}
+  .post hr{border:none;border-top:1px solid var(--line);margin:44px 0}
+  .post ul{font-size:16.5px;color:#374151;margin:14px 0;padding-left:22px}
+  .post li{margin:7px 0}
+  .back{margin:36px 0 10px;font-weight:600}
+  footer{border-top:1px solid var(--line);margin-top:54px;padding:26px 0 40px;color:var(--muted);font-size:13.5px}
   footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-  @media(max-width:720px){.post h1{font-size:27px}.post p{font-size:16px}}
+  @media(max-width:720px){.post h1{font-size:26px}.post p{font-size:16px}}
 </style>
 </head>
 <body>
@@ -48,45 +55,85 @@
 </header>
 
 <article class="post">
-  <span class="tag">成长记录 · 开发复盘</span>
-  <h1>为了不手动敲字，我造了个偷听我说话、再替我润色的工具：语润 Yurun 开发复盘</h1>
-  <p class="meta">2026-08-16 · JohnWish1590 · 关于一个"写进别人输入框"的工具</p>
+  <span class="tag">成长记录 · 开发记</span>
+  <h1>语润 Yurun 开发记：致敬 Cindy 与 dash，以及一场和 5.3 秒的拉锯</h1>
+  <p class="meta">2026-08-16 · JohnWish1590 · 关于一个写进别人输入框的工具，和它背后那一串名字</p>
 
-  <h2>0. 这种"外部嘴巴"到底在解决什么</h2>
-  <p>大多数 AI 工具——比如各类桌面客户端的"麦克风"按钮——都属于<strong>接收端 LLM</strong>：点麦克风、录音、发送，链条里没有"发送前"的钩子。你只能在发送后才看到结果，没法在输入框里先编辑一下润色后的字。</p>
-  <p>作为一个天天在微信、浏览器、编辑器里敲字的人（顺便，我的正职是基金经理 / 老师），这种"鼠标、键盘在哪里，哪里就是控制台"的执念又一次发作了。我想要的是：<strong>按住一个键说话，松手后，润色过的文字直接出现在当前光标所在的输入框里</strong>——不管是微信聊天框还是浏览器搜索栏。</p>
-  <p>语润（Yurun）就是这个念头的产物。它高度致敬并源自心动网络的 <b>Cindy</b> 开源语音润色框架，以及 <b>dash</b> 极简高效的语音交互设计。润色提示词复刻自 Cindy v17，识别默认走和 Cindy 同款的火山 SAUC 流式协议。说白了，我站在两个优秀作品的肩膀上，把它做成了"外部前置全局工具"。</p>
+  <p class="lead">先说清楚一件事：语润不是我拍脑袋想出来的。它是"盗"来的灵感——从 dash 的一句交互哲学，到心动网络开源的 Cindy，再到我这个只在 Windows 上、只想少敲几个字的普通人。这一篇，写给所有也受够了"点完麦克风、发送之后才看到 AI 结果"的人。</p>
 
-  <h2>1. 起点：从一份开源致敬开始（v0.1.0）</h2>
-  <p>2026-08-03，第一次整理开源。第一版就把 Cindy 的<strong>悬浮药丸</strong>复刻了：一个 132×50 的极简胶囊气泡，浮在 I 形光标正下方约 10px，亮底界面用浅色 pill、暗底界面用深色 pill（采样光标上方像素亮度决定），不打断工作流。</p>
-  <p>但真正的硬仗是一个<strong>致命的协议 bug</strong>：火山 SAUC 的收尾判定 flags 写成了 <code>0b0011</code>（把中间帧误判成末帧，识别返回空），音频格式 <code>wav</code> 写成了 <code>pcm</code>（裸 PCM 被标记成 WAV，服务端报 invalid WAV）。两个值一改，识别立刻出字。这种 bug 最气人：代码看起来都对，就是不出声。</p>
-  <p>同一版还顺手做了光标抓取三层兜底（Electron / 微信不暴露 caret 时 pill 会飘到屏幕左上角 <code>(0,0)</code>，靠这层兜底救回来）、热键即时触发、允许重叠录音、设置窗字号升级与切 Tab 零抖动、启动器修复。最后还定位了润色延迟的根因：DeepSeek 付费 API 服务端首 token 约 5.3s 占了 98%，瓶颈不在本机——所以<strong>本地模型被我直接排除</strong>：无 GPU，CPU 跑 7B 更慢且质量差。</p>
+  <h2>一、那个让我睡不着的点子，其实早有人想过了</h2>
+  <p>我和语音输入这事较劲，是从一个很具体的烦躁开始的。三块屏面前，左竖屏看盘，中间写东西，右边摸鱼；微信、飞书、浏览器搜索框、各种编辑器的输入框轮流切换。每天要敲的字，按我的标准，是"多到侮辱生命"的量级。于是我本能地去找一个能"按住说话、松手就出润色文字"的东西。</p>
+  <p>但很快撞上一堵墙：<b>几乎所有带麦克风按钮的 AI 工具，都是"接收端 LLM"</b>。点麦克风、录音、发送——链条里根本没有"发送前"这个钩子。你只能在发出去之后才看到结果，想改？已经发出去了。我能接受工具笨，但不能接受工具在"我把字送进输入框之前"是瞎的。</p>
+  <p>就在这时候，我撞见了 <b>Cindy</b>。</p>
+  <p>Cindy 是心动网络（makecindy）开源的一套 AI 语音润色框架。它做的正是我一直想要的那件事：录音、转写、用大模型润色，再把文字写回到当前光标所在的位置。它自带一个悬浮的"药丸"气泡，录完一松手，润色后的文字就落在你正在打字的地方。更关键的是，它的润色提示词（Cindy v17）有一套"发散护栏"——输出太长、偏离原意就回退原文，不会替你胡说八道。</p>
+  <p>而 Cindy 自己，又是脱胎于 <b>dash</b>（dashhuang）那套"极简、高效、即插即用"的语音交互设计思想。dash 提供的不是代码，是一种<b>姿态</b>：语音应该是一层透明的、贴着光标走的输入方式，而不是一个要你专门打开、专门切换的"功能"。</p>
+  <blockquote>所以这条线是这样的：dash 给了"语音应当如何存在"的哲学，Cindy 给出了一个能跑的开源实现和那套 v17 润色词，而我，站在这两个肩膀上，把它改造成了我自己天天用的样子——一个 Windows 全局的、贴着任意输入框的、会替我把口语擦干净再填进去的工具。后来我甚至把仓库里一个写代码的 AI 协作者直接命名叫"Cindy"，算是一点微小的致敬，也算是某种闭环。</blockquote>
 
-  <h2>2. 第一道鬼门关：图标与托盘</h2>
-  <p>你以为做一个小工具最麻烦的是算法？不，是图标。</p>
-  <p>0.1.4 先把程序 / 任务栏 / 设置窗三处图标统一成你给的 favicon。结果 0.1.5 任务栏图标又不显示了——根因是有人在 <code>@staticmethod</code> 里用 <code>os.path.abspath(__file__)</code> 解析图标路径，作用域歧义返回了 <code>None</code>，托盘静默降级成透明。改成模块加载时就用 <code>Path(__file__).resolve()</code> 解析并缓存成常量，开发 / 打包两种模式都对了。顺手还把启动那个"按住 \ 键说话"的引导气泡删了——文字显示不全，纯属多余。</p>
-  <p>可 0.1.6 又崩了：上一版把托盘图标从传 PIL Image 改成了传字符串路径，pystray 在后台 <code>setup</code> 线程里对字符串调 <code>.save()</code>，直接 <code>AttributeError: 'str' object has no attribute 'save'</code>，托盘图标彻底不显示。改回传 PIL Image 才罢休。</p>
-  <blockquote>一个图标，前后修了三个版本。现在我算是明白了：凡是"界面上看不见"的 bug，往往最致命——因为你看不到它，它就在后台悄悄占着你的热键。</blockquote>
+  <h2>二、既然有 Cindy，为什么不直接用，非要自己再写一个</h2>
+  <p>这个问题我问过自己很多遍，尤其是在被 bug 折磨到凌晨的时候。答案是几条很现实的理由，不是情怀。</p>
+  <ul>
+    <li><b>Cindy 是"接收端"的产物，我要的是"前置"。</b>我可以把它当作老师，但我想拥有的，是一个活在系统托盘里、挂在全局热键上、能插进<b>任何一个</b>软件输入框的外部工具。Cindy 教会我"该长什么样"，但没替我解决 Windows 上的全局钩子、光标抓取、托盘常驻这些脏活。</li>
+    <li><b>我是真·重度用户，不是玩具玩家。</b>基金经理 / 老师的日常就是高密度打字 + 高密度信息焦虑。语音对我来说不是炫技，是生产力。一个我掌控不了、改不了的参数，等于没拥有。</li>
+    <li><b>润色这一环，是我的心头好，也是我的心病。</b>只转写不润色的语音输入，出来的东西我自己都不忍心看——中英混杂、口语赘余、逻辑断点。我要的是"说人话，但说出来的是干净的人话"。这一环必须我自己能调。</li>
+  </ul>
+  <p>说白了，Cindy 是灯塔，但灯塔不替你造船。我得自己造那条能在这种海里跑的小船。</p>
 
-  <h2>3. 最凶的 bug：润色把前面说的话全吞了（0.1.2 → 0.1.7）</h2>
-  <p>最早是串行的：识别 → 润色（DeepSeek）→ 粘贴，松手要等一次完整 LLM 网络往返才出字。0.1.2 改成异步：先立刻把原文贴进输入框，润色放后台线程，有改动再 <code>replace_paste</code> 原地替换。体感终于顺了。</p>
-  <p>问题出在"替换"这一步。0.1.3 的实现是"<b>Ctrl+Z 撤销刚贴的原文 + Ctrl+V 贴润色版</b>"。实测翻车：<strong>很多输入框——聊天框、浏览器、Electron——的撤销粒度是"整段历史"而不是"最后一次粘贴"</strong>。于是 Ctrl+Z 一按，把你之前说的话全删了，屏幕上只剩润色那句。我曾试过方案 A（Shift+Left 选中原文再覆盖），多句连说场景照样误吃前句，被我否决。</p>
-  <p>最后 0.1.7 拍板方案 B：<strong>干脆不先贴原文</strong>。松手后只显示"正在润色"，润色完成后一次性把最终文本贴进去（润色版或原文）。代价是失去了"松手即出字"的即时感，换来一句承诺：<b>绝不误删你输入框里已有的内容</b>。这是整个项目里最让我后怕的一个 bug——工具本来是为你省事，结果差点在你眼前吃掉你的话。</p>
+  <h2>三、最早的那个坑：润色"卡"得让人想把键盘扔出窗外</h2>
+  <p>现在回头看，语润最难的部分，恰恰是我最想要的那一环——<b>润色</b>。而且它最早的版本，卡到离谱。</p>
+  <p>第一版是彻头彻尾的串行：按下热键说话 → 松手 → 先把整段音频丢给识别 → 等识别回来 → 再把原文丢给 DeepSeek 润色 → 等润色回来 → 粘贴。你会发现，松手之后，输入框要等<b>一整次完整的 LLM 网络往返</b>才出字。在 DeepSeek 付费 API 上，那一刻的等待是实打实的 <b>5 秒往上</b>。</p>
+  <p>5 秒。你对着空气说完一句话，盯着光标，它纹丝不动。那种"工具钝感"我能忍，但这种"我说完了它还在发呆"的卡，是另一种侮辱。</p>
+  <p>我做了一次延迟探针，把链路拆开量：连接耗时 <code>connect=95ms</code>，网络其实是正常的；真正吃掉 98% 时间的是 <code>server_TTFT ≈ 5.3s</code>——服务端首 token 生成。结论冷冰冰：瓶颈在 DeepSeek 的服务器，不在网络，也不在本机。至于本地模型，我直接排除了：我这机器没 GPU，用 CPU 跑 7B 不但更慢，质量还更差。</p>
+  <p>治本的路只有一条：<b>把润色从主路径里拿掉</b>。0.1.2 那一版，我把流程改成了异步——松手后，识别原文<b>立刻</b>贴进输入框（出字延迟瞬间从"识别+润色"塌缩成"仅识别"），润色甩到后台线程去跑；等它回来，如果文字真有变化，再用一个新事件 <code>replace_paste</code> 原地替换。为了不让"上一句的润色"覆盖"这一句刚说的话"，还加了轮次守卫 <code>_round_seq</code>：每按一次热键 +1，后台润色完成时核对自己的轮次号，过期就作废。</p>
+  <p>但异步只是把"卡"从松手那一刻挪到了"润色回来那一刻"，并顺手埋下了后面那个差点让我社死的 bug（见第四章）。更后来的 0.1.8，我又加了<b>短句直出</b>：转写结果 ≤8 个有效中文字，直接填，连润色都跳过——省掉那几秒的无谓等待。</p>
+  <p>识别引擎本身也分三条轨：默认是和 Cindy 同款的<b>火山 SAUC</b> 流式协议（WebSocket 二进制流，自带 Gzip 实时压缩 + 大端 4 字节头封装，中英混杂和多方言强）；也可以切到<b>本地 Faster-Whisper</b>（small 约 460MB / base 约 140MB，首次自动下载）；或者任意 OpenAI 兼容端点。这里还有个 0.1.0 就修掉的致命协议 bug：收尾判定 flags 写成 <code>0b0011</code>（把中间帧误判成末帧，识别返回空），音频格式 <code>wav</code> 写成 <code>pcm</code>（裸 PCM 被标成 WAV，服务端直接报 invalid WAV）。两个值一改，识别才出声。</p>
+  <blockquote>所以"最早润色非常卡"这件事，不是我夸张。它是这个项目从第一天起就在和 5.3 秒拉锯的起点。后来所有的架构折腾，有一半都是为了把这句话"松手即出字"的体感，从奢望变成默认。</blockquote>
 
-  <h2>4. 僵尸进程：热键被占，把人卡死（0.1.8）</h2>
-  <p>连测多个版本后，旧的 <code>Yurun.exe</code> 僵尸进程（比如 PID 9288）还活着，占着反引号热键，新启动的实例 <code>RegisterHotKey</code> 失败、弹"热键注册失败"。更要命的是：<strong>如果旧进程活着但任务栏没图标（托盘崩了），你点不到"退出"，新进程也注册失败——人就被彻底卡死，没法用。</strong></p>
-  <p>0.1.8 的单实例锁专治这个：PID 文件法（读旧 PID → 校验进程名属 Yurun 才杀，防 PID 回收误杀别的程序 → 等 0.6s 释放热键 → 写自身 PID），再用 <code>CreateToolhelp32Snapshot</code> 枚举杀掉所有同名 exe，兜底清理那些从没写过 PID 文件的旧版僵尸。设计意图不是"新实例退出"，而是"<b>新实例杀旧、自己接管</b>"——保证你哪怕面对一个没图标的隐形僵尸，双击一次就能把它收掉、新的顶上。</p>
-  <p>顺手把失败文案从一长句缩成"<b>热键被占</b>"四个字（132 宽 pill 装得下，不再被截成"热键注册失"），完整错误码仍写进 <code>yurun.log</code> 方便排查。实战验证：启动前 <code>tasklist</code> 显示 9288 僵尸，启动新 exe 后日志打出"已结束旧 Yurun.exe PID=9288 / 3920"，杀完只剩一个新实例。</p>
+  <h2>四、把字送进去，比识别难上十倍：误吞前文</h2>
+  <p>异步润色救了"卡"，却差点毁了"信任"。</p>
+  <p>0.1.3 的替换逻辑是这么设计的：先把原文贴进去，然后 <code>Ctrl+Z</code> 撤销刚贴的原文，再 <code>Ctrl+V</code> 贴上润色版——理论上是"原地替换"。现实狠狠抽了我：<b>很多输入框，聊天框、浏览器、Electron 那一类，撤销粒度是"整段历史"，不是"最后一次粘贴"</b>。于是 <code>Ctrl+Z</code> 一按，把你之前辛辛苦苦打的那一大段全删了，屏幕上只剩润色出来的孤零零一句。</p>
+  <p>我试过方案 A：<code>Shift+Left</code> 选中原文再覆盖。多句连说的场景照样误吃前一句，被我自己否了。最后 0.1.7 拍板方案 B：<b>干脆不先贴原文</b>。松手后只显示"正在润色"，润色完成后一次性把最终文本贴进去（润色版，或没变化时就是原文）。代价是你失去了"松手即出字"的即时感，换来一句铁律：<b>绝不误删你输入框里已有的内容</b>。这条，用户拍板接受。</p>
+  <p>这是个让我后怕很久的 bug。一个本该帮你省事、帮你体面的工具，如果差点在你眼前吃掉你的话，那它就不是工具，是猪队友。一个"写进别人输入框"的工具，本质上是在和全网每一个客户端的粘贴 / 撤销实现搏斗——你以为你在做语音识别，其实 90% 的坑在"怎么把字安全地送进去、又不搞乱别人已有的内容"。</p>
 
-  <h2>5. 一些工程上的"小"事</h2>
-  <p>除了上面这些大坑，还有些不起眼但决定体验的细节：<strong>短句直出</strong>（转写 ≤8 个有效中文字直接填，跳过润色省等待）；<strong>重叠录音</strong>（每句独立临时文件，前一句润色途中也能立刻录下一句，无空窗）；<strong>智能跟背景</strong>（采样光标上方像素亮度决定 pill 深浅）。</p>
-  <p>顺便交代一句：这期间大部分代码，是 AI 协作 agent（GLM-5.2、混元3、Cindy）写的。我没有专业编程背景，但我会把问题拆到"哪个函数、改哪一行、根因是什么"这种粒度，剩下的交给它们。这大概就是 2026 年一个非科班者的开发方式——你负责想清楚要什么、踩到什么坑，它们负责把坑填上。</p>
+  <h2>五、一个图标，修了三个版本</h2>
+  <p>你以为最难的是算法？不，是图标。这句话我在这几个项目里说了不止一遍。</p>
+  <p>0.1.4 先把程序、任务栏、设置窗三处图标统一成你给的 favicon。结果 0.1.5 任务栏图标又不显示了——根因是有人在 <code>@staticmethod</code> 里用 <code>os.path.abspath(__file__)</code> 解析图标路径，作用域歧义让它返回了 <code>None</code>，托盘就静默降级成透明。改成模块加载时 <code>Path(__file__).resolve()</code> 缓存成常量，开发 / 打包两种模式才都对。顺手还把启动那个"按住 \ 键说话"的引导气泡删了——文字显示不全，纯属多余。</p>
+  <p>可 0.1.6 又崩了：上一版把托盘图标从传 PIL Image 改成了传字符串路径，pystray 在后台 <code>setup</code> 线程里对着字符串调 <code>.save()</code>，直接 <code>AttributeError: 'str' object has no attribute 'save'</code>，托盘图标彻底不显示。改回传 PIL Image 才罢休。</p>
+  <blockquote>一个图标，前后修了三个版本。我算是彻底信了：凡是"界面上看不见"的 bug，往往最致命——因为你看不到它，它就在后台悄悄占着你的热键，等你下次启动发现"热键被占"时，已经晚了。</blockquote>
 
-  <h2>6. 写在最后</h2>
-  <p>一个"写进别人输入框"的工具，本质上是在和全网每一个客户端的粘贴 / 撤销实现搏斗。你以为你在做语音识别，其实 90% 的坑在<strong>"怎么把字安全地送进去、又不搞乱别人已有的内容"</strong>。语润现在 v0.1.8，能稳定用了，但它仍然只支持 Windows——依赖 Win32 抓光标和全局热键。Mac 版的梦，留到下次。</p>
-  <p>开源在 <a href="https://github.com/JohnWish1590/Yurun" target="_blank" rel="noopener">github.com/JohnWish1590/Yurun</a>，致敬 Cindy / dash。如果你也受够了"发送后才看到 AI 结果"，欢迎来抄。</p>
+  <h2>六、僵尸进程与"热键被占"：把人卡死的那种</h2>
+  <p>上面那句"晚了"，是真的会晚。连测多个版本之后，旧的 <code>Yurun.exe</code> 僵尸进程（比如 PID 9288）还活着，占着反引号热键，新启动的实例 <code>RegisterHotKey</code> 失败、弹"热键注册失败"。更要命的是：<b>如果旧进程活着，但任务栏没图标（托盘崩了），你点不到"退出"，新进程也注册失败——人就被彻底卡死，工具彻底不能用。</b></p>
+  <p>0.1.8 的单实例锁专治这个。它用 PID 文件法：读旧 PID → 用 <code>QueryFullProcessImageNameW</code> 校验进程名确实属于 Yurun 才杀（防止 PID 被系统回收后误杀别人）→ <code>TerminateProcess</code> 杀掉 → 等 0.6s 让旧实例释放全局热键 → 写入自身 PID。再用 <code>CreateToolhelp32Snapshot</code> 枚举所有进程，杀掉所有同名 exe，<b>兜底清理那些从没写过 PID 文件的旧版僵尸</b>（比如 9288 这种老版本，压根没写过 pid 文件，PID 文件法根本找不到它）。</p>
+  <p>设计意图很明确：<b>不是"新实例发现已占用就退出"（那会把用户锁死），而是"新实例杀掉旧的、自己接管"</b>。保证你哪怕面对一个没图标的隐形僵尸，双击一次就能把它收掉、新的顶上，永远只有一个进程在跑。顺手把失败文案从一长句缩成"<b>热键被占</b>"四个字——132 宽的药丸装得下，不再被截成"热键注册失"——完整错误码仍写进 <code>yurun.log</code> 方便排查。</p>
+  <p>实战验证：启动前 <code>tasklist</code> 显示 9288 僵尸，启动新 exe 后日志打出"已结束旧 Yurun.exe PID=9288 / 3920"，连一个没察觉的僵尸都被收掉，启动后只剩一个新实例。</p>
+
+  <h2>七、代码到底是谁写的</h2>
+  <p>写到这，得老实交代：语润大部分代码，不是我写的。是 AI 协作 agent 写的——GLM-5.2、混元3，以及那个被我命名叫 Cindy 的。我，一个没有专业编程背景的基金经理 / 老师，做的是另一件事。</p>
+  <div class="dialog">
+    <p><span class="who">我：</span>托盘图标不显示，你去看 <code>tray.py</code> 的 <code>start()</code>。问题大概率在图标加载——要么传成了字符串路径，pystray 在子线程里对字符串调 <code>.save()</code> 会崩；要么路径在打包后指向了 <code>_MEIPASS</code> 之外。先确认崩溃日志里有没有 <code>'str' object has no attribute 'save'</code>，有就改回传 PIL Image。</p>
+    <p><span class="who">Cindy（agent）：</span>确认了，就是它。已经把 <code>icon</code> 参数改回传 <code>img</code>（<code>_make_image()</code> 里用 <code>Image.open().convert("RGBA").resize()</code> 加载好的对象）。dev 和打包两次实测，启动日志不再出现那条崩溃。</p>
+  </div>
+  <p>这就是我 2026 年的开发方式：<b>我负责想清楚"要什么"、定位到"哪个函数、哪一行、根因是什么"，它们负责把坑填上。</b>我不需要会写 <code>CreateToolhelp32Snapshot</code> 的枚举逻辑，但我得知道"僵尸进程占热键"这个现象，对应的解法是"启动时清理同名 exe"而不是"让用户手动去任务管理器"。</p>
+  <p>所以语润既是 Cindy / dash 的致敬之作，也是这种人机协作方式的一次完整暴露。它身上每一道疤——5.3 秒的卡、误吞前文、僵尸占热键、三连崩的图标——都是我先撞上去，再让 agent 把它缝好的。</p>
+
+  <h2>八、架构速写（给好奇的人，也给我自己留档）</h2>
+  <p>用大白话过一遍，方便以后谁接手都能一眼看懂。整体是<b>主线程 UI 渲染 + 子线程后台逻辑（Queue 消息泵）</b>的经典高内聚、低耦合架构，100% 线程安全：</p>
+  <ul>
+    <li><b>main.py</b>：主循环、UI 消息泵，编排"录音 → 识别 → 润色 → 粘贴"全流程。</li>
+    <li><b>hotkey.py</b>：低级键盘钩子，按住说话 / 单击切换，收到即同步触发（去掉了 0.18s 的阈值竞争），松开用"连续两次采样 not-down"去抖。</li>
+    <li><b>pill.py</b>：无边框半透明悬浮胶囊，跟随 I 形光标 / 鼠标，采样光标上方像素亮度决定深浅（亮底浅色、暗底深色）。</li>
+    <li><b>tray.py</b>：系统托盘图标与菜单；单实例锁的"杀旧接管"也在这里收尾。</li>
+    <li><b>gui.py</b>：苹果 / iOS 风格的配置窗（Segmented 选项卡 + 白色圆角卡片），一屏展示无滚动条。</li>
+    <li><b>sauc_asr.py</b>：火山 SAUC WebSocket 二进制流式（Gzip + 大端 4 字节头）；<b>cloud_asr.py</b> 是 OpenAI 兼容端点；<b>transcriber.py</b> 是本地 Faster-Whisper。</li>
+    <li><b>recorder.py</b>：麦克风采集（sounddevice）；<b>refiner.py</b>：大模型润色，跑 Cindy v17 提示词 + 发散护栏。</li>
+    <li><b>config.py</b>：配置读写（<code>%APPDATA%\Yurun\config.json</code>）；<b>logger.py</b>：日志（<code>%APPDATA%\Yurun\logs\yurun.log</code>，自动轮转）；<b>prompts/</b> 里是 Cindy v17 的中英文润色词。</li>
+  </ul>
 
   <hr>
+  <h2>尾声：一个只活在 Windows 上的"数字义肢"</h2>
+  <p>语润现在到了 v0.1.8，能稳定用了。它仍然只支持 Windows——因为抓光标、挂全局热键这两件事，根子上依赖 Win32。Mac 版的梦，我把它推迟到了"下一次"，或者"下一个愿意陪我折腾的 agent"。</p>
+  <p>从 dash 的一句姿态，到心动网络把 Cindy 开源，再到我这个普通人把它改造成自己的样子——这条链路上，没有一步是我从零发明的。但每一步"把它变成我自己的"，都磕掉了真实的血。5.3 秒的卡、误吞前文的惊魂、僵尸占热键的死局、一个图标的三连崩，这些都是真的。</p>
+  <p>开源在 <a href="https://github.com/JohnWish1590/Yurun" target="_blank" rel="noopener">github.com/JohnWish1590/Yurun</a>，致敬 Cindy 与 dash。如果你也受够了"发送之后才看到 AI 结果"，欢迎来抄，也欢迎来一起把那个 5.3 秒，再往下压一压。</p>
+
   <p class="back"><a href="blog.html">← 返回成长记录</a> · <a href="/">回到主页</a></p>
 </article>
 
