@@ -167,6 +167,17 @@
     lightboxImg.src = "";
   });
 
+  /* ---------- 随机名言（Hero 区） ---------- */
+  var heroQuote = document.getElementById("heroQuote");
+  fetch("quotes.json")
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (arr) {
+      if (Array.isArray(arr) && arr.length && heroQuote) {
+        heroQuote.textContent = arr[Math.floor(Math.random() * arr.length)];
+      }
+    })
+    .catch(function () {});
+
   fetch("photos.json")
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (data) { photos = Array.isArray(data) ? data : []; render(); })
@@ -181,9 +192,9 @@
 
   document.getElementById("uploadBtn").addEventListener("click", function () {
     modal.hidden = false;
-    var t = sessionStorage.getItem("gh_token");
+    var t = localStorage.getItem("gh_token");
     if (t) tokenInput.value = t;
-    status.textContent = "";
+    status.textContent = t ? "✓ Token 已保存，可直接上传" : "";
   });
   document.getElementById("cancelUpload").addEventListener("click", function () {
     modal.hidden = true; status.textContent = "";
@@ -205,7 +216,7 @@
     var token = tokenInput.value.trim();
     var file = fileInput.files[0];
     if (!token || !file) { status.textContent = "请填写 Token 并选择照片。"; return; }
-    sessionStorage.setItem("gh_token", token);
+    localStorage.setItem("gh_token", token);
     status.textContent = "上传中…";
 
     new Promise(function (res, rej) {
@@ -265,5 +276,56 @@
     }).catch(function (e) {
       status.textContent = "出错：" + (e && e.message ? e.message : e);
     });
+  });
+
+  /* ---------- 编辑名言库 ---------- */
+  var quotesModal = document.getElementById("quotesModal");
+  var quotesText = document.getElementById("quotesText");
+  var quotesStatus = document.getElementById("quotesStatus");
+
+  document.getElementById("editQuotesBtn").addEventListener("click", function () {
+    modal.hidden = true;
+    quotesModal.hidden = false;
+    quotesStatus.textContent = "";
+    var t = localStorage.getItem("gh_token");
+    if (!t) { quotesStatus.textContent = "请先填写 Token（在上传照片弹窗里）。"; return; }
+    fetch("quotes.json")
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (arr) {
+        quotesText.value = Array.isArray(arr) ? arr.join("\n") : "";
+      })
+      .catch(function () { quotesText.value = ""; });
+  });
+  document.getElementById("cancelQuotes").addEventListener("click", function () {
+    quotesModal.hidden = true; quotesStatus.textContent = "";
+  });
+  document.getElementById("confirmQuotes").addEventListener("click", function () {
+    var token = localStorage.getItem("gh_token");
+    if (!token) { quotesStatus.textContent = "请先在上传照片弹窗填写 Token。"; return; }
+    var lines = quotesText.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    quotesStatus.textContent = "保存中…";
+    var headers = { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/vnd.github+json" };
+    fetch(API + "quotes.json", { headers: headers })
+      .then(function (r) { return r.json(); })
+      .then(function (meta) {
+        return fetch(API + "quotes.json", {
+          method: "PUT",
+          headers: headers,
+          body: JSON.stringify({
+            message: "update quotes.json",
+            content: b64encodeUnicode(JSON.stringify(lines, null, 2)),
+            sha: meta.sha
+          })
+        });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error("保存失败：" + r.status);
+        quotesModal.hidden = true;
+        if (heroQuote) heroQuote.textContent = lines[Math.floor(Math.random() * lines.length)];
+        quotesStatus.textContent = "";
+      })
+      .catch(function (e) {
+        quotesStatus.textContent = "出错：" + (e && e.message ? e.message : e);
+      });
   });
 })();
