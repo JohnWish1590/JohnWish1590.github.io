@@ -41,16 +41,16 @@
   .post ul{font-size:16.5px;color:#374151;margin:14px 0;padding-left:22px}
   .post li{margin:7px 0}
   .back{margin:36px 0 10px;font-weight:600}
-  footer{border-top:1px solid var(--line);margin-top:54px;padding:26px 0 40px;color:var(--muted);font-size:13.5px}
-  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  .back-btn{font-size:14px;font-weight:600;color:var(--muted);border:1px solid var(--line);padding:6px 16px;border-radius:8px;transition:all .15s}.back-btn:hover{color:var(--ink);text-decoration:none;border-color:var(--muted);background:var(--surface)}
+  footer{border-top:1px solid var(--line);margin-top:54px;padding:26px 0 40px;color:var(--muted);font-size:13.5px;text-align:center}
   @media(max-width:720px){.post h1{font-size:26px}.post p{font-size:16px}}
 </style>
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/">JohnWish1590</a>
-    <nav><a href="/#products">产品</a><a href="blog.html">记录</a><a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub</a></nav>
+    <span></span>
+    <a class="back-btn" href="/" onclick="if(window.history.length>1){history.back();return false}">← 返回</a>
   </div>
 </header>
 
@@ -139,8 +139,7 @@
 
 <footer>
   <div class="wrap">
-    <span>© 2026 JohnWish1590 · 独立开发者</span>
-    <a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub ↗</a>
+    <span>© 2026 约翰祈祷1590 · 独立开发者</span>
   </div>
 </footer>
 </body>
