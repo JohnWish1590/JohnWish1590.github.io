@@ -47,10 +47,10 @@
 </style>
 </head>
 <body>
-<header class="site-header">
+  <header class="site-header">
   <div class="wrap">
     <span></span>
-    <a class="back-btn" href="/" onclick="if(window.history.length>1){history.back();return false}">← 返回</a>
+    <a class="back-btn" href="/" onclick="if(window.parent!==window){window.parent.postMessage({type:'closeLogbox'},'*');return false}">← 返回</a>
   </div>
 </header>
 
@@ -134,7 +134,7 @@
   <p>从 dash 的一句姿态，到心动网络把 Cindy 开源，再到我这个普通人把它改造成自己的样子——这条链路上，没有一步是我从零发明的。但每一步"把它变成我自己的"，都磕掉了真实的血。5.3 秒的卡、误吞前文的惊魂、僵尸占热键的死局、一个图标的三连崩，这些都是真的。</p>
   <p>开源在 <a href="https://github.com/JohnWish1590/Yurun" target="_blank" rel="noopener">github.com/JohnWish1590/Yurun</a>，致敬 Cindy 与 dash。如果你也受够了"发送之后才看到 AI 结果"，欢迎来抄，也欢迎来一起把那个 5.3 秒，再往下压一压。</p>
 
-  <p class="back"><a href="blog.html">← 返回成长记录</a> · <a href="/">回到主页</a></p>
+  <p class="back"><a class="back-link" href="/" onclick="if(window.parent!==window){window.parent.postMessage({type:'closeLogbox'},'*');return false}">← 返回主页</a></p>
 </article>
 
 <footer>

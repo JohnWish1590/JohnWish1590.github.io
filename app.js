@@ -218,6 +218,11 @@
     if (e.target === logbox) closeLog();
   });
 
+  /* 监听文章页 iframe 内的「返回」按钮（postMessage 关闭弹窗） */
+  window.addEventListener("message", function (e) {
+    if (e.data && e.data.type === "closeLogbox") closeLog();
+  });
+
   /* ---------- 随机名言（Hero 区） ---------- */
   var heroQuote = document.getElementById("heroQuote");
   fetch("quotes.json")
