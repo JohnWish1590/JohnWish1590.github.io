@@ -236,17 +236,18 @@
     letter-spacing:.04em;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
   .photo--light .cap{color:#0F172A;text-shadow:0 1px 2px rgba(255,255,255,.7)}
 
-  /* ═════════════════ 记录卡（与照片卡同尺寸：零外边距、零边框、圆角一致） ═════════════════ */
-  .card--log{background:var(--surface);border:none;padding:0;overflow:hidden;cursor:pointer}
+  /* ═════════════════ 记录卡（与竖版照片同尺寸：零外边距、3:4宽高比、圆角一致） ═════════════════ */
+  .card--log{background:var(--surface);border:none;padding:0;overflow:hidden;cursor:pointer;
+    aspect-ratio:3/4;display:flex;flex-direction:column;position:relative}
   .card--log:hover{transform:translateY(-3px);box-shadow:0 10px 30px -12px rgba(15,23,42,.18)}
   .log-cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;
-    padding:16px 16px 14px;min-height:120px}
+    padding:16px 16px 14px;flex:1;min-height:0}
   .log-cover--yurun{background:linear-gradient(160deg,#faf5ff,#ede9fe)}
   .log-cover--mouse{background:linear-gradient(160deg,#0f172a,#1e293b);color:#e2e8f0}
   .log-cover--terminal{background:linear-gradient(160deg,#052e2b,#0d3b35);color:#ccfbf1}
   .log-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.7}
   .log-cover--yurun .log-kicker{color:#7c3aed}
-  .log-body{padding:14px 16px 16px}
+  .log-body{padding:14px 16px 16px;flex:none}
   .log-title{font-size:18px;font-weight:800;margin:0 0 4px;color:var(--ink);letter-spacing:-.3px}
   .log-desc{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
   .card--log .cap{position:absolute;right:12px;bottom:10px;color:#fff;font-size:12px;font-weight:600;
