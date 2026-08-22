@@ -25,8 +25,13 @@
   .site-header{position:sticky;top:0;z-index:20;background:rgba(244,244,242,.82);
     backdrop-filter:saturate(150%) blur(10px);border-bottom:1px solid var(--line)}
   .site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-  .brand{font-weight:700;font-size:16px;letter-spacing:.2px;color:var(--ink)}
-  .brand .dot{color:var(--accent)}
+  /* 品牌区：圆形 logo + 签名文案 */
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;color:var(--ink)}
+  .brand .logo{width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800;
+    box-shadow:0 2px 8px -2px rgba(22,163,74,.5)}
+  .brand .sig{font-size:14.5px;font-weight:600;line-height:1.3;color:var(--ink);letter-spacing:.1px;max-width:340px}
+  .brand .sig b{color:var(--accent-ink);font-weight:700}
   nav a{margin-left:28px;color:var(--muted);font-size:14px}
   nav a:hover{color:var(--ink)}
 
@@ -287,7 +292,10 @@
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="./">约翰祈祷<span class="dot">1590</span></a>
+    <a class="brand" href="./">
+      <span class="logo">J</span>
+      <span class="sig">以代码规整思绪，以手机定格时光。<b>多想留住那匆匆而过的光阴啊。</b></span>
+    </a>
     <nav>
       <a href="#works">作品</a>
       <a href="blog.html">记录</a>
@@ -301,7 +309,7 @@
     <div class="wrap">
       <span class="kicker">INDIE MAKER · PHOTOGRAPHER // 独立开发者 · 随手拍</span>
       <h1>造物与拾光</h1>
-      <p class="quote" id="heroQuote">写代码把重复劳动变成一次性的事，举起手机把路过的光留住。</p>
+      <p class="quote" id="heroQuote">以代码规整思绪，以手机定格时光。多想留住那匆匆而过的光阴啊。</p>
       <p class="meta">4 TOOLS + 随手拍 · WINDOWS / WEB / CHROME / iPhone · UPDATED 2026</p>
     </div>
   </section>
