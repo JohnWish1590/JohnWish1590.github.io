@@ -98,43 +98,79 @@
     return (h0 <= h1 && h0 <= h2) ? 0 : (h1 <= h2 ? 1 : 2);
   }
 
-  /* 渲染：先预加载图片获取尺寸，再按实际高度贪心分配到最短列 */
+  /* 渲染：把 HTML 写死的卡片 + 照片统一收集，按 data-h 估算高度，最矮列优先分配 */
   function render() {
-    if (!photos.length) { detectAllBrightness(); return; }
+    // 1. 收集所有需要动态分配的元素（HTML 写死的卡片 + 照片）
+    var items = [];
+
+    // HTML 写死的卡片（含 data-h 标记，全高=2 半高=1）
+    for (var c = 0; c < cols.length; c++) {
+      var cards = cols[c].querySelectorAll(".card[data-h]");
+      for (var k = 0; k < cards.length; k++) {
+        items.push({ el: cards[k], h: parseInt(cards[k].getAttribute("data-h"), 10) || 2 });
+      }
+    }
+
+    // 照片（.photo 无 data-h，按图片真实比例估算高度单位）
+    var photoEls = [];
+    for (var c2 = 0; c2 < cols.length; c2++) {
+      var phs = cols[c2].querySelectorAll(".photo");
+      for (var k2 = 0; k2 < phs.length; k2++) photoEls.push(phs[k2]);
+    }
+
     clearPhotos();
+
+    if (!photos.length) { detectAllBrightness(); return; }
     var count = Math.min(photos.length, MAX_PHOTOS);
     var picked = shuffle(photos.slice()).slice(0, count);
     if (!picked.length) { detectAllBrightness(); return; }
 
-    // 预加载所有图片，拿到真实宽高比后按高度分配
+    // 预加载图片，拿到真实宽高比后折算成高度单位（全高=2，半高=1）
     var loaded = [];
     var pending = picked.length;
     picked.forEach(function (p, idx) {
       var img = new Image();
       img.onload = function () {
-        loaded[idx] = { entry: p, ratio: img.naturalHeight / img.naturalWidth };
+        var ratio = img.naturalHeight / img.naturalWidth;
+        loaded[idx] = { entry: p, h: ratio >= 1 ? 2 : 1 };
         pending--;
         if (pending === 0) distribute();
       };
       img.onerror = function () {
-        // 加载失败给默认比例（3:4 竖版）
-        loaded[idx] = { entry: p, ratio: 1.33 };
+        loaded[idx] = { entry: p, h: 2 };
         pending--;
         if (pending === 0) distribute();
       };
       img.src = p.file;
     });
 
+    // 最矮列优先：维护三列高度累加，每次把元素塞到最短列末尾
+    var colHeights = [0, 0, 0];
+
+    function placeAt(colIdx, el) {
+      cols[colIdx].appendChild(el);
+    }
+
+    function shortestCol() {
+      var m = Math.min(colHeights[0], colHeights[1], colHeights[2]);
+      for (var i = 0; i < 3; i++) if (colHeights[i] === m) return i;
+      return 0;
+    }
+
     function distribute() {
-      // 按估算高度从高到矮排序（大的先放，贪心更准）
-      loaded.sort(function (a, b) { return b.ratio - a.ratio; });
-      for (var i = 0; i < loaded.length; i++) {
+      // 卡片 + 照片 混合成一个池，随机洗牌（保持整体随机错落感）
+      var pool = items.concat(loaded.map(function (x) {
+        return { el: photoCard(x.entry), h: x.h };
+      }));
+      pool = shuffle(pool);
+
+      // 大的先放，贪心更准
+      pool.sort(function (a, b) { return b.h - a.h; });
+
+      for (var i = 0; i < pool.length; i++) {
         var ci = shortestCol();
-        var col = cols[ci];
-        var cards = col.querySelectorAll(".card");
-        var pos = Math.floor(Math.random() * (cards.length + 1));
-        var ref = pos < cards.length ? cards[pos] : null;
-        col.insertBefore(photoCard(loaded[i].entry), ref);
+        placeAt(ci, pool[i].el);
+        colHeights[ci] += pool[i].h;
       }
       detectAllBrightness();
     }
