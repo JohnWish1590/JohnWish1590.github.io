@@ -1,10 +1,9 @@
-/* 作品瀑布流 + 照片上传（GitHub API 发布）
- * 纯静态、零构建、零外链。照片清单见 photos.json。
- * Token 仅存于 sessionStorage，绝不进入仓库源码。 */
+/* 作品瀑布流（随机错落：软件卡 + 记录卡 + 照片）
+ * 纯静态、零构建、零外链。照片清单见 photos.json（最多随机展示 20 张）。
+ * 照片上传由站长在对话中代发，不在站点提供自助入口。 */
 (function () {
   "use strict";
-  var REPO = "JohnWish1590/johnwish1590.github.io";
-  var API = "https://api.github.com/repos/" + REPO + "/contents/";
+  var MAX_PHOTOS = 20;
   var cols = [
     document.getElementById("col1"),
     document.getElementById("col2"),
@@ -103,7 +102,7 @@
   function render() {
     if (!photos.length) { detectAllBrightness(); return; }
     clearPhotos();
-    var count = photos.length > 5 ? (4 + Math.floor(Math.random() * 2)) : photos.length;
+    var count = Math.min(photos.length, MAX_PHOTOS);
     var picked = shuffle(photos.slice()).slice(0, count);
     if (!picked.length) { detectAllBrightness(); return; }
 
@@ -141,11 +140,13 @@
     }
   }
 
-  /* 整卡点击 → GitHub 仓库（卡片内的链接自行处理，不触发） */
+  /* 整卡点击：有 data-article 走记录弹窗，有 data-href 跳外链（卡片内链接自行处理） */
   document.addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
+    var logCard = e.target.closest(".card--log");
+    if (logCard) { openLog(logCard); return; }
     var card = e.target.closest(".card");
     if (!card) return;
-    if (e.target.closest("a")) return;
     var href = card.getAttribute("data-href");
     if (href) window.open(href, "_blank", "noopener");
   });
@@ -167,6 +168,26 @@
     lightboxImg.src = "";
   });
 
+  /* 记录卡弹窗：iframe 嵌原文 + 关闭钮 + 右下角日期 */
+  var logbox = document.getElementById("logbox");
+  var logboxFrame = document.getElementById("logboxFrame");
+  var logboxDate = document.getElementById("logboxDate");
+  var logboxClose = document.getElementById("logboxClose");
+  function openLog(card) {
+    var src = card.getAttribute("data-article");
+    var date = card.querySelector(".cap .date");
+    if (!src) return;
+    logboxFrame.src = src;
+    logboxDate.textContent = date ? date.textContent : "";
+    logbox.hidden = false;
+  }
+  function closeLog() {
+    logbox.hidden = true;
+    logboxFrame.src = "";
+    logboxDate.textContent = "";
+  }
+  logboxClose.addEventListener("click", closeLog);
+
   /* ---------- 随机名言（Hero 区） ---------- */
   var heroQuote = document.getElementById("heroQuote");
   fetch("quotes.json")
@@ -182,150 +203,4 @@
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (data) { photos = Array.isArray(data) ? data : []; render(); })
     .catch(function () { detectAllBrightness(); });
-
-  /* ---------- 上传 ---------- */
-  var modal = document.getElementById("uploadModal");
-  var tokenInput = document.getElementById("ghToken");
-  var fileInput = document.getElementById("photoFile");
-  var capInput = document.getElementById("photoCap");
-  var status = document.getElementById("uploadStatus");
-
-  document.getElementById("uploadBtn").addEventListener("click", function () {
-    modal.hidden = false;
-    var t = localStorage.getItem("gh_token");
-    if (t) tokenInput.value = t;
-    status.textContent = t ? "✓ Token 已保存，可直接上传" : "";
-  });
-  document.getElementById("cancelUpload").addEventListener("click", function () {
-    modal.hidden = true; status.textContent = "";
-  });
-
-  function b64encodeUnicode(str) {
-    return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (m, p) {
-      return String.fromCharCode("0x" + p);
-    }));
-  }
-  function b64decodeUnicode(str) {
-    return decodeURIComponent(Array.prototype.map.call(atob(str), function (c) {
-      return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
-    }).join(""));
-  }
-  function b64FromDataURL(d) { return d.split(",")[1]; }
-
-  document.getElementById("confirmUpload").addEventListener("click", function () {
-    var token = tokenInput.value.trim();
-    var file = fileInput.files[0];
-    if (!token || !file) { status.textContent = "请填写 Token 并选择照片。"; return; }
-    localStorage.setItem("gh_token", token);
-    status.textContent = "上传中…";
-
-    new Promise(function (res, rej) {
-      var fr = new FileReader();
-      fr.onload = function () { res(fr.result); };
-      fr.onerror = rej;
-      fr.readAsDataURL(file);
-    }).then(function (dataUrl) {
-      var content = b64FromDataURL(dataUrl);
-      var fname = Date.now() + "-" + file.name.replace(/[^\w.\-]/g, "_");
-      var path = "photos/" + fname;
-      var headers = {
-        Authorization: "Bearer " + token,
-        "Content-Type": "application/json",
-        Accept: "application/vnd.github+json"
-      };
-
-      // 1) 上传图片
-      return fetch(API + path, {
-        method: "PUT",
-        headers: headers,
-        body: JSON.stringify({ message: "add photo " + fname, content: content })
-      }).then(function (r) {
-        if (!r.ok) throw new Error("图片上传失败：" + r.status);
-        // 2) 读 photos.json 拿 sha 与现有清单
-        return fetch(API + "photos.json", { headers: headers });
-      }).then(function (r) { return r.json(); }).then(function (meta) {
-        var list = JSON.parse(b64decodeUnicode(meta.content));
-        var entry = {
-          file: path,
-          date: new Date().toISOString().slice(0,10)
-        };
-        list.push(entry);
-        photos.push(entry);
-        // 3) 写回 photos.json
-        return fetch(API + "photos.json", {
-          method: "PUT",
-          headers: headers,
-          body: JSON.stringify({
-            message: "update photos.json",
-            content: b64encodeUnicode(JSON.stringify(list, null, 2)),
-            sha: meta.sha
-          })
-        }).then(function (r) {
-          if (!r.ok) throw new Error("清单更新失败：" + r.status);
-          // 4) 页面即时插入新照片
-          var col = cols[photos.length % 3];
-          var card = col.querySelector(".card");
-          col.insertBefore(photoCard(entry), card);
-          detectAllBrightness();
-          status.textContent = "已发布 ✓ 刷新页面即可见全部照片。";
-          setTimeout(function () {
-            modal.hidden = true; status.textContent = ""; fileInput.value = "";
-          }, 1300);
-        });
-      });
-    }).catch(function (e) {
-      status.textContent = "出错：" + (e && e.message ? e.message : e);
-    });
-  });
-
-  /* ---------- 编辑名言库 ---------- */
-  var quotesModal = document.getElementById("quotesModal");
-  var quotesText = document.getElementById("quotesText");
-  var quotesStatus = document.getElementById("quotesStatus");
-
-  document.getElementById("editQuotesBtn").addEventListener("click", function () {
-    modal.hidden = true;
-    quotesModal.hidden = false;
-    quotesStatus.textContent = "";
-    var t = localStorage.getItem("gh_token");
-    if (!t) { quotesStatus.textContent = "请先填写 Token（在上传照片弹窗里）。"; return; }
-    fetch("quotes.json")
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (arr) {
-        quotesText.value = Array.isArray(arr) ? arr.join("\n") : "";
-      })
-      .catch(function () { quotesText.value = ""; });
-  });
-  document.getElementById("cancelQuotes").addEventListener("click", function () {
-    quotesModal.hidden = true; quotesStatus.textContent = "";
-  });
-  document.getElementById("confirmQuotes").addEventListener("click", function () {
-    var token = localStorage.getItem("gh_token");
-    if (!token) { quotesStatus.textContent = "请先在上传照片弹窗填写 Token。"; return; }
-    var lines = quotesText.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
-    quotesStatus.textContent = "保存中…";
-    var headers = { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/vnd.github+json" };
-    fetch(API + "quotes.json", { headers: headers })
-      .then(function (r) { return r.json(); })
-      .then(function (meta) {
-        return fetch(API + "quotes.json", {
-          method: "PUT",
-          headers: headers,
-          body: JSON.stringify({
-            message: "update quotes.json",
-            content: b64encodeUnicode(JSON.stringify(lines, null, 2)),
-            sha: meta.sha
-          })
-        });
-      })
-      .then(function (r) {
-        if (!r.ok) throw new Error("保存失败：" + r.status);
-        quotesModal.hidden = true;
-        if (heroQuote) heroQuote.textContent = lines[Math.floor(Math.random() * lines.length)];
-        quotesStatus.textContent = "";
-      })
-      .catch(function (e) {
-        quotesStatus.textContent = "出错：" + (e && e.message ? e.message : e);
-      });
-  });
 })();

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JohnWish 的作品 · 独立开发者</title>
+<meta name="description" content="JohnWish 独立开发的小工具：Mouse4 鼠标增强与跨屏截图、语润 Yurun 全局语音润色输入、RenamerX 纯网页批量重命名。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316a34a'/><text x='16' y='23' font-size='19' font-family='sans-serif' fill='white' text-anchor='middle'>J</text></svg>">
+<style>
+  :root{
+    --bg:#f7f7f5; --surface:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e7e5e1; --accent:#16a34a; --accent-ink:#15803d;
+    --mouse:#0f172a; --yurun:#7c3aed; --rename:#16a34a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent-ink);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
+  /* header */
+  .site-header{position:sticky;top:0;z-index:20;background:rgba(247,247,245,.82);
+    backdrop-filter:saturate(150%) blur(10px);border-bottom:1px solid var(--line)}
+  .site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:700;font-size:17px;letter-spacing:.2px;color:var(--ink)}
+  .brand .dot{color:var(--accent)}
+  nav a{margin-left:22px;color:var(--muted);font-size:14px}
+  nav a:hover{color:var(--ink);text-decoration:none}
+  /* hero */
+  .hero{padding:74px 0 30px}
+  .hero .kicker{display:inline-block;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--accent-ink);background:#ecfdf3;border:1px solid #cdeccf;padding:4px 11px;border-radius:999px;margin-bottom:18px}
+  .hero h1{font-size:42px;line-height:1.15;margin:0 0 14px;font-weight:800;letter-spacing:-.5px}
+  .hero p{font-size:17px;color:var(--muted);margin:0;max-width:620px}
+  /* products */
+  .products{display:flex;flex-direction:column;gap:22px;padding:26px 0 8px}
+  .product{display:flex;gap:28px;align-items:center;background:var(--surface);
+    border:1px solid var(--line);border-radius:18px;padding:26px;transition:box-shadow .2s,transform .2s}
+  .product:hover{box-shadow:0 10px 30px -18px rgba(0,0,0,.35);transform:translateY(-2px)}
+  .preview{flex:0 0 280px;height:190px;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .info{flex:1;min-width:0}
+  .info h2{margin:0 0 4px;font-size:22px;font-weight:700}
+  .info .tagline{margin:0 0 12px;color:var(--muted);font-size:15px}
+  .info ul{margin:0 0 14px;padding-left:18px;color:#374151;font-size:14.5px}
+  .info li{margin:3px 0}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .tags span{font-size:12px;color:#52525b;background:#f1f0ec;border:1px solid var(--line);padding:3px 9px;border-radius:7px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;
+    padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn:hover{text-decoration:none;border-color:#cfcdc7;background:#fafaf8}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+  /* mock previews */
+  .preview--mouse{background:var(--mouse)}
+  .preview--mouse .scr{position:absolute;inset:14px;border:1px solid #334155;border-radius:8px;background:#111c34}
+  .preview--mouse .sel{position:absolute;left:34px;top:30px;width:150px;height:84px;border:2px dashed #38bdf8;border-radius:4px}
+  .preview--mouse .sel::before,.preview--mouse .sel::after{content:"";position:absolute;width:7px;height:7px;background:#38bdf8;border-radius:2px}
+  .preview--mouse .sel::before{left:-4px;top:-4px}.preview--mouse .sel::after{right:-4px;bottom:-4px}
+  .preview--mouse .tb{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:6px;
+    background:#0b1220;border:1px solid #334155;border-radius:9px;padding:6px 9px}
+  .preview--mouse .tb i{width:13px;height:13px;border-radius:3px;display:block}
+  .preview--yurun{background:#eef0f4}
+  .preview--yurun .win{position:absolute;inset:18px;background:#fff;border:1px solid #d8dbe2;border-radius:12px;padding:16px;box-shadow:0 8px 20px -14px rgba(0,0,0,.4)}
+  .preview--yurun .field{border:1px solid #d8dbe2;border-radius:9px;padding:11px 12px;color:#9aa1ad;font-size:13px}
+  .preview--yurun .pill{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;
+    background:var(--yurun);color:#fff;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:999px;display:flex;align-items:center;gap:7px}
+  .preview--yurun .pill .rec{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .preview--rename{background:#f3f7ef}
+  .preview--rename .card{position:absolute;inset:16px;background:#fff;border:1px solid #dceae0;border-radius:12px;padding:14px}
+  .preview--rename .row{display:flex;align-items:center;gap:8px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:7px 0}
+  .preview--rename .old{color:#9aa1ad}.preview--rename .arr{color:#c4c9d2}.preview--rename .new{color:var(--rename);font-weight:600}
+  .preview--rename .row.dim{opacity:.5}
+  .preview--rename .chips{margin-top:10px;display:flex;gap:6px}
+  .preview--rename .chips span{font-size:11px;color:#3f6212;background:#e7f4dc;border-radius:6px;padding:2px 7px;font-family:ui-monospace,monospace}
+  /* journal */
+  .journal{margin:46px 0 10px;padding-top:30px;border-top:1px solid var(--line)}
+  .journal h3{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:700}
+  .journal .item{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid #efeee9}
+  .journal .date{font-size:12.5px;color:#9aa1ad;flex:0 0 92px;font-variant-numeric:tabular-nums}
+  .journal .item a{font-size:15.5px;color:var(--ink)}
+  .journal .more{margin-top:16px;font-weight:600}
+  /* footer */
+  footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  @media (max-width:720px){
+    .hero h1{font-size:32px}
+    .product{flex-direction:column;align-items:stretch;gap:18px;padding:20px}
+    .preview{flex:0 0 auto;width:100%;height:170px}
+    nav a{margin-left:16px}
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">JohnWish1590</a>
+    <nav>
+      <a href="#products">产品</a>
+      <a href="blog.html">记录</a>
+      <a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="kicker">独立开发者 · Indie Maker</span>
+    <h1>我做的小工具</h1>
+    <p>把每天的重复劳动，写成一次性的代码。下面三个是我自己天天在用的 Windows / 网页工具——能开源的开源，能网页跑的网页跑。</p>
+  </section>
+
+  <section class="products" id="products">
+
+    <article class="product">
+      <div class="preview preview--mouse">
+        <div class="scr">
+          <div class="sel"></div>
+          <div class="tb"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#3b82f6"></i></div>
+        </div>
+      </div>
+      <div class="info">
+        <h2>Mouse4</h2>
+        <p class="tagline">鼠标增强 + 跨屏高清截图</p>
+        <ul>
+          <li>资源管理器空白处双击，直接返回上一级</li>
+          <li>Ctrl+1 跨屏截图，混合 DPI 物理像素级清晰，自带标注</li>
+          <li>右键空白处一键把剪贴板图片存进文件夹</li>
+        </ul>
+        <div class="tags"><span>Python</span><span>PyQt6</span><span>PyInstaller</span><span>Windows</span></div>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/JohnWish1590/Mouse4" target="_blank" rel="noopener">GitHub 仓库 →</a>
+          <a class="btn" href="https://github.com/JohnWish1590/Mouse4/releases" target="_blank" rel="noopener">下载 Release</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="product">
+      <div class="preview preview--yurun">
+        <div class="win">
+          <div class="field">在这里输入…</div>
+          <div class="pill"><span class="rec"></span>正在录音 · 润色中</div>
+        </div>
+      </div>
+      <div class="info">
+        <h2>语润 Yurun</h2>
+        <p class="tagline">全局语音转写 + AI 润色输入</p>
+        <ul>
+          <li>按住反引号说话，松手自动转写并润色</li>
+          <li>润色后的文字直接填进任意软件的输入框</li>
+          <li>云端火山 / 本地 Whisper 双轨识别，悬浮药丸不打断工作</li>
+        </ul>
+        <div class="tags"><span>Python</span><span>Windows</span><span>AI 润色</span><span>语音识别</span></div>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/JohnWish1590/Yurun" target="_blank" rel="noopener">GitHub 仓库 →</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="product">
+      <div class="preview preview--rename">
+        <div class="card">
+          <div class="row"><span class="old">01.mp4</span><span class="arr">→</span><span class="new">平屋慢生活.E01.mp4</span></div>
+          <div class="row dim"><span class="old">02.mp4</span><span class="arr">→</span><span class="new">平屋慢生活.E02.mp4</span></div>
+          <div class="chips"><span>&lt;n&gt;</span><span>&lt;dir&gt;</span><span>&lt;r&gt;</span></div>
+        </div>
+      </div>
+      <div class="info">
+        <h2>RenamerX</h2>
+        <p class="tagline">纯网页批量重命名 · 零依赖 · 不上传</p>
+        <ul>
+          <li>改一个文件名，其余按规律自动套用</li>
+          <li>标签自动编号、引用父目录名、随机串</li>
+          <li>整页可存到本地双击打开，断网也能用</li>
+        </ul>
+        <div class="tags"><span>HTML</span><span>JavaScript</span><span>纯前端</span><span>隐私优先</span></div>
+        <div class="actions">
+          <a class="btn primary" href="https://johnwish1590.github.io/renamerx/" target="_blank" rel="noopener">在线使用 →</a>
+          <a class="btn" href="https://github.com/JohnWish1590/renamerx" target="_blank" rel="noopener">GitHub 仓库</a>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="journal">
+    <h3>最近记录</h3>
+    <div class="item">
+      <span class="date">2026-01-21</span>
+      <a href="wei-liao-sheng-xia-05-miaowo-da-gai-hua-diao-liao-50-ge-xiao-shimouse4-kai-fa-fu-pan.html">为了省下 0.5 秒，我大概花掉了 50 个小时：Mouse4 开发复盘</a>
+    </div>
+    <div class="item">
+      <span class="date">2026-01-04</span>
+      <a href="wo-ru-he-yong-ai-zai-48-xiao-shi-nei-ba-python-jiao-ben-bian-chengge-ren-peng-bo-zhong-duan.html">我如何用 AI 在 48 小时内把 Python 脚本变成"个人彭博终端"</a>
+    </div>
+    <div class="item">
+      <span class="date">2026-08-16</span>
+      <a href="yurun-kaifa-fupan.html">语润 Yurun 开发记：致敬 Cindy 与 dash，以及一场和 5.3 秒的拉锯</a>
+    </div>
+    <a class="more" href="blog.html">查看全部成长记录 →</a>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 JohnWish1590 · 独立开发者</span>
+    <a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</footer>
+</body>
+</html>

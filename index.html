@@ -176,6 +176,7 @@
   .card--yurun.card--port{display:none}
   .card--rename.card--land,
   .card--xue.card--land{display:none}
+  /* 记录卡：用户指定全部走竖版（与竖版照片同尺寸），不再设计横版 */
 
   .card--land{display:flex;align-items:center;gap:16px;padding:18px 20px;min-height:0}
   .land-media{flex:none;width:74px;display:flex;align-items:center;justify-content:center}
@@ -235,27 +236,43 @@
     letter-spacing:.04em;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
   .photo--light .cap{color:#0F172A;text-shadow:0 1px 2px rgba(255,255,255,.7)}
 
+  /* ═════════════════ 记录卡（与照片卡同源，右下角日期） ═════════════════ */
+  .card--log{background:var(--surface);border:1px solid var(--line);overflow:hidden;cursor:pointer}
+  .card--log:hover{transform:translateY(-3px);box-shadow:0 10px 30px -12px rgba(15,23,42,.18)}
+  .log-cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;
+    padding:16px 16px 14px;min-height:120px}
+  .log-cover--yurun{background:linear-gradient(160deg,#faf5ff,#ede9fe)}
+  .log-cover--mouse{background:linear-gradient(160deg,#0f172a,#1e293b);color:#e2e8f0}
+  .log-cover--terminal{background:linear-gradient(160deg,#052e2b,#0d3b35);color:#ccfbf1}
+  .log-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.7}
+  .log-cover--yurun .log-kicker{color:#7c3aed}
+  .log-body{padding:14px 16px 16px}
+  .log-title{font-size:18px;font-weight:800;margin:0 0 4px;color:var(--ink);letter-spacing:-.3px}
+  .log-desc{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+  .card--log .cap{position:absolute;right:12px;bottom:10px;color:#fff;font-size:12px;font-weight:600;
+    letter-spacing:.04em;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+  .log-cover--yurun ~ .log-body + .cap,
+  .card--log .log-body ~ .cap{color:var(--ink);text-shadow:0 1px 2px rgba(255,255,255,.7)}
+
+  /* ═════════════════ 记录弹窗（iframe 嵌原文，带关闭钮） ═════════════════ */
+  .logbox{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.92);
+    display:flex;align-items:center;justify-content:center;padding:40px}
+  .logbox[hidden]{display:none}
+  .logbox-close{position:fixed;top:24px;left:24px;z-index:72;background:#fff;color:var(--ink);
+    border:none;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  .logbox-close:hover{background:#f1f5f9}
+  .logbox-frame{width:min(820px,92vw);height:min(86vh,900px);background:#fff;border-radius:12px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .logbox-frame iframe{width:100%;height:100%;border:none;display:block}
+  .logbox-date{position:fixed;right:28px;bottom:24px;z-index:72;color:#fff;font-size:13px;font-weight:600;
+    letter-spacing:.05em;text-shadow:0 1px 4px rgba(0,0,0,.7);pointer-events:none}
+
   /* 灯箱：点击照片看原图 */
   .lightbox{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.92);
     display:flex;align-items:center;justify-content:center;padding:40px;cursor:zoom-out}
   .lightbox[hidden]{display:none}
   .lightbox img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-
-  .upload-card{display:flex;align-items:center;justify-content:center;min-height:150px;border:1.5px dashed var(--line);
-    border-radius:10px;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;background:var(--surface);transition:border-color .15s,color .15s}
-  .upload-card:hover{border-color:var(--accent);color:var(--accent-ink)}
-
-  /* 最近记录 */
-  .recent{padding:8px 0 56px}
-  .log-list{border-top:1px solid var(--line)}
-  .log-row{display:flex;align-items:center;justify-content:space-between;gap:16px;
-    padding:16px 4px;border-bottom:1px solid var(--line)}
-  .log-row:hover{background:#fff}
-  .log-left{display:flex;align-items:baseline;gap:16px;min-width:0}
-  .log-date{font-size:13px;color:#94A3B8;flex:none;font-variant-numeric:tabular-nums}
-  .log-title{font-size:16px;color:var(--ink)}
-  .log-arrow{color:var(--muted);flex:none}
-  .recent-all{display:inline-block;margin-top:20px;font-size:14px;font-weight:700;color:var(--accent-ink)}
 
   /* 页脚 */
   .site-footer{border-top:1px solid var(--line);background:var(--surface)}
@@ -294,11 +311,9 @@
   <div class="wrap">
     <a class="brand" href="./">
       <span class="logo">J</span>
-      <span class="sig">以代码规整思绪，以手机定格时光。<b>多想留住那匆匆而过的光阴啊。</b></span>
+      <span class="sig">以代码规整思绪，以手机定格时光。</span>
     </a>
     <nav>
-      <a href="#works">作品</a>
-      <a href="blog.html">记录</a>
       <a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
@@ -309,7 +324,7 @@
     <div class="wrap">
       <span class="kicker">INDIE MAKER · PHOTOGRAPHER // 独立开发者 · 随手拍</span>
       <h1>造物与拾光</h1>
-      <p class="quote" id="heroQuote">以代码规整思绪，以手机定格时光。多想留住那匆匆而过的光阴啊。</p>
+      <p class="quote" id="heroQuote">以代码规整思绪，以手机定格时光。</p>
       <p class="meta">4 TOOLS + 随手拍 · WINDOWS / WEB / CHROME / iPhone · UPDATED 2026</p>
     </div>
   </section>
@@ -317,8 +332,7 @@
   <section class="works" id="works">
     <div class="wrap">
       <div class="section-head">
-        <h2 class="section-label">▍作品 / WORKS</h2>
-        <button class="btn btn-ghost" id="uploadBtn">＋ 上传照片</button>
+        <h2 class="section-label">▍作品 / 记录 / WORKS</h2>
       </div>
       <div class="masonry" id="masonry">
         <div class="col" id="col1">
@@ -405,6 +419,21 @@
             <img src="photos/IMG_20260715_193002.jpg" alt="2026-07-15" loading="lazy">
             <div class="cap"><span class="date">2026-07-15</span></div>
           </div>
+
+          <!-- 记录卡 1 · 语润开发记（竖版） -->
+          <article class="card card--log card--port" data-article="yurun-kaifa-fupan.html">
+            <div class="log-cover log-cover--yurun" style="flex-direction:column;justify-content:center;position:relative">
+              <span class="log-kicker" style="position:absolute;top:16px;left:18px">DEV LOG · 2026-08-16</span>
+              <svg width="160" height="100" viewBox="0 0 180 120" style="margin:20px auto 8px"><rect x="6" y="14" width="168" height="74" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/><path d="M40 88 L40 108 L66 88 Z" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/><text x="90" y="46" font-size="15" font-family="sans-serif" fill="#4c1d95" text-anchor="middle" font-weight="700">八百标兵奔北坡</text><text x="90" y="72" font-size="15" font-family="sans-serif" fill="#4c1d95" text-anchor="middle" font-weight="700">炮兵并排北边跑</text></svg>
+              <svg width="58" height="78" viewBox="0 0 90 120" style="align-self:flex-start;margin-left:16px;margin-top:auto"><rect x="38" y="20" width="14" height="44" rx="7" fill="#7c3aed"/><rect x="34" y="62" width="22" height="6" rx="3" fill="#7c3aed"/><path d="M30 76 Q45 70 60 76 L60 84 Q45 78 30 84 Z" fill="#7c3aed"/><rect x="43" y="88" width="4" height="22" rx="2" fill="#7c3aed"/><rect x="33" y="110" width="24" height="4" rx="2" fill="#7c3aed"/></svg>
+            </div>
+            <div class="log-body">
+              <h3 class="log-title">语润 Yurun 开发记</h3>
+              <p class="log-desc">致敬 Cindy 与 dash，以及一场和 5.3 秒的拉锯</p>
+            </div>
+            <div class="cap"><span class="date">2026-08-16</span></div>
+          </article>
+
         </div>
 
         <div class="col" id="col2">
@@ -450,6 +479,20 @@
             <img src="photos/IMG_20260725_193318.jpg" alt="2026-07-25" loading="lazy">
             <div class="cap"><span class="date">2026-07-25</span></div>
           </div>
+
+          <!-- 记录卡 2 · Mouse4 复盘（竖版） -->
+          <article class="card card--log card--port" data-article="wei-liao-sheng-xia-05-miaowo-da-gai-hua-diao-liao-50-ge-xiao-shimouse4-kai-fa-fu-pan.html">
+            <div class="log-cover log-cover--mouse" style="align-items:center;justify-content:center">
+              <span class="log-kicker" style="position:absolute;top:16px;left:18px">DEV LOG · 2026-01-21</span>
+              <svg width="90" height="110" viewBox="0 0 120 120" style="margin-top:8px"><rect x="44" y="24" width="32" height="60" rx="16" fill="none" stroke="#34d399" stroke-width="4"/><rect x="58" y="24" width="4" height="28" rx="2" fill="#34d399"/><rect x="24" y="104" width="72" height="2" fill="#64748b"/></svg>
+            </div>
+            <div class="log-body">
+              <h3 class="log-title">Mouse4 开发复盘</h3>
+              <p class="log-desc">为了省下 0.5 秒，我大概花掉了 50 个小时</p>
+            </div>
+            <div class="cap"><span class="date">2026-01-21</span></div>
+          </article>
+
         </div>
 
         <div class="col" id="col3">
@@ -496,29 +539,22 @@
             <img src="photos/IMG_20260802_185132.jpg" alt="2026-08-02" loading="lazy">
             <div class="cap"><span class="date">2026-08-02</span></div>
           </div>
+
+          <!-- 记录卡 3 · 彭博终端（竖版） -->
+          <article class="card card--log card--port" data-article="wo-ru-he-yong-ai-zai-48-xiao-shi-nei-ba-python-jiao-ben-bian-chengge-ren-peng-bo-zhong-duan.html">
+            <div class="log-cover log-cover--terminal" style="align-items:center;justify-content:center">
+              <span class="log-kicker" style="position:absolute;top:16px;left:18px">DEV LOG · 2026-01-04</span>
+              <svg width="220" height="140" viewBox="0 0 240 150" style="margin-top:10px"><rect x="30" y="14" width="180" height="110" rx="8" fill="#0b1220" stroke="#1f3a3a" stroke-width="2"/><rect x="40" y="24" width="160" height="90" rx="3" fill="#04110f"/><rect x="46" y="30" width="60" height="10" rx="2" fill="#34d399"/><rect x="46" y="46" width="148" height="6" rx="2" fill="#0e7490"/><rect x="46" y="58" width="120" height="6" rx="2" fill="#155e63"/><rect x="46" y="70" width="140" height="6" rx="2" fill="#0e7490"/><rect x="150" y="84" width="14" height="26" rx="2" fill="#dc2626"/><rect x="168" y="70" width="14" height="40" rx="2" fill="#dc2626"/><rect x="186" y="58" width="14" height="52" rx="2" fill="#dc2626"/><polyline points="157,108 175,94 193,80 203,66" fill="none" stroke="#fff" stroke-width="2"/><rect x="104" y="124" width="32" height="10" rx="2" fill="#1f3a3a"/><rect x="78" y="134" width="84" height="6" rx="3" fill="#1f3a3a"/></svg>
+            </div>
+            <div class="log-body">
+              <h3 class="log-title">个人彭博终端</h3>
+              <p class="log-desc">我如何用 AI 在 48 小时内把 Python 脚本变成「终端」</p>
+            </div>
+            <div class="cap"><span class="date">2026-01-04</span></div>
+          </article>
+
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="recent">
-    <div class="wrap">
-      <h2 class="section-label">▍最近记录 / RECENT</h2>
-      <div class="log-list">
-        <a class="log-row" href="yurun-kaifa-fupan.html">
-          <span class="log-left"><span class="log-date">2026-08-16</span><span class="log-title">语润 Yurun 开发记：致敬 Cindy 与 dash，以及一场和 5.3 秒的拉锯</span></span>
-          <span class="log-arrow">↗</span>
-        </a>
-        <a class="log-row" href="wei-liao-sheng-xia-05-miaowo-da-gai-hua-diao-liao-50-ge-xiao-shimouse4-kai-fa-fu-pan.html">
-          <span class="log-left"><span class="log-date">2026-01-21</span><span class="log-title">为了省下 0.5 秒，我大概花掉了 50 个小时：Mouse4 开发复盘</span></span>
-          <span class="log-arrow">↗</span>
-        </a>
-        <a class="log-row" href="wo-ru-he-yong-ai-zai-48-xiao-shi-nei-ba-python-jiao-ben-bian-chengge-ren-peng-bo-zhong-duan.html">
-          <span class="log-left"><span class="log-date">2026-01-04</span><span class="log-title">我如何用 AI 在 48 小时内把 Python 脚本变成「个人彭博终端」</span></span>
-          <span class="log-arrow">↗</span>
-        </a>
-      </div>
-      <a class="recent-all" href="blog.html">查看全部成长记录 →</a>
     </div>
   </section>
 </main>
@@ -530,45 +566,18 @@
   </div>
 </footer>
 
-<!-- 灯箱：点击照片看原图 -->
+<!-- 灯箱：点击照片看原图（单击关闭） -->
 <div class="lightbox" id="lightbox" hidden>
   <img id="lightboxImg" src="" alt="原图">
 </div>
 
-<!-- 上传弹窗 -->
-<div class="modal" id="uploadModal" hidden>
-  <div class="modal-box">
-    <h3>上传照片</h3>
-    <p class="modal-note">照片会通过 GitHub API 发布到本仓库的 <code>photos/</code> 目录并写回 <code>photos.json</code>。Token 仅保存在你本次浏览的会话里（关标签页即清），<b>不会写进网站代码</b>。建议用只勾了本仓库 Contents 写权限的细粒度 Token。照片上只显示拍摄日期。</p>
-    <label>GitHub Token（ghp_ 或 fine-grained）
-      <input type="password" id="ghToken" placeholder="粘贴你的 Token" autocomplete="off">
-    </label>
-    <label>选择照片
-      <input type="file" id="photoFile" accept="image/*">
-    </label>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" id="editQuotesBtn">编辑名言库</button>
-      <button class="btn btn-ghost" id="cancelUpload">取消</button>
-      <button class="btn btn-primary" id="confirmUpload">上传并发布</button>
-    </div>
-    <p class="modal-status" id="uploadStatus"></p>
+<!-- 记录卡弹窗：iframe 嵌原文（带关闭钮，右下角日期） -->
+<div class="logbox" id="logbox" hidden>
+  <button class="logbox-close" id="logboxClose" aria-label="返回">← 返回</button>
+  <div class="logbox-frame">
+    <iframe id="logboxFrame" src="" title="记录全文"></iframe>
   </div>
-</div>
-
-<!-- 编辑名言库弹窗 -->
-<div class="modal" id="quotesModal" hidden>
-  <div class="modal-box">
-    <h3>编辑名言库</h3>
-    <p class="modal-note">每行一句，保存后写回仓库 <code>quotes.json</code>（超过 30 字不会自动剔除，请自行控制）。随机抽一句显示在首页。</p>
-    <label>名言（每行一句）
-      <textarea id="quotesText" rows="10" style="display:block;width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;line-height:1.6;resize:vertical"></textarea>
-    </label>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" id="cancelQuotes">取消</button>
-      <button class="btn btn-primary" id="confirmQuotes">保存并发布</button>
-    </div>
-    <p class="modal-status" id="quotesStatus"></p>
-  </div>
+  <div class="logbox-date" id="logboxDate"></div>
 </div>
 
 <script src="app.js"></script>
