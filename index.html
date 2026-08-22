@@ -4,212 +4,546 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JohnWish 的作品 · 独立开发者</title>
-<meta name="description" content="JohnWish 独立开发的小工具：Mouse4 鼠标增强与跨屏截图、语润 Yurun 全局语音润色输入、RenamerX 纯网页批量重命名。">
+<title>约翰祈祷1590 · 造物与拾光</title>
+<meta name="description" content="约翰祈祷1590（JohnWish1590）独立开发的小工具与随手拍：Mouse4、语润 Yurun、RenamerX、雪哨，以及日常摄影。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316a34a'/><text x='16' y='23' font-size='19' font-family='sans-serif' fill='white' text-anchor='middle'>J</text></svg>">
 <style>
   :root{
-    --bg:#f7f7f5; --surface:#ffffff; --ink:#1f2937; --muted:#6b7280;
-    --line:#e7e5e1; --accent:#16a34a; --accent-ink:#15803d;
-    --mouse:#0f172a; --yurun:#7c3aed; --rename:#16a34a;
+    --bg:#F4F4F2; --surface:#ffffff; --ink:#0F172A; --muted:#64748B;
+    --line:#E2E8F0; --accent:#16A34A; --accent-ink:#15803D;
+    --mouse:#0F172A; --yurun:#7C3AED; --rename:#16A34A; --xue:#0D9488;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     line-height:1.65;-webkit-font-smoothing:antialiased}
-  a{color:var(--accent-ink);text-decoration:none}
-  a:hover{text-decoration:underline}
-  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
-  /* header */
-  .site-header{position:sticky;top:0;z-index:20;background:rgba(247,247,245,.82);
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 40px}
+
+  /* 导航 */
+  .site-header{position:sticky;top:0;z-index:20;background:rgba(244,244,242,.82);
     backdrop-filter:saturate(150%) blur(10px);border-bottom:1px solid var(--line)}
-  .site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-  .brand{font-weight:700;font-size:17px;letter-spacing:.2px;color:var(--ink)}
+  .site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{font-weight:700;font-size:16px;letter-spacing:.2px;color:var(--ink)}
   .brand .dot{color:var(--accent)}
-  nav a{margin-left:22px;color:var(--muted);font-size:14px}
-  nav a:hover{color:var(--ink);text-decoration:none}
-  /* hero */
-  .hero{padding:74px 0 30px}
-  .hero .kicker{display:inline-block;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--accent-ink);background:#ecfdf3;border:1px solid #cdeccf;padding:4px 11px;border-radius:999px;margin-bottom:18px}
-  .hero h1{font-size:42px;line-height:1.15;margin:0 0 14px;font-weight:800;letter-spacing:-.5px}
-  .hero p{font-size:17px;color:var(--muted);margin:0;max-width:620px}
-  /* products */
-  .products{display:flex;flex-direction:column;gap:22px;padding:26px 0 8px}
-  .product{display:flex;gap:28px;align-items:center;background:var(--surface);
-    border:1px solid var(--line);border-radius:18px;padding:26px;transition:box-shadow .2s,transform .2s}
-  .product:hover{box-shadow:0 10px 30px -18px rgba(0,0,0,.35);transform:translateY(-2px)}
-  .preview{flex:0 0 280px;height:190px;border-radius:14px;overflow:hidden;position:relative;border:1px solid var(--line)}
-  .info{flex:1;min-width:0}
-  .info h2{margin:0 0 4px;font-size:22px;font-weight:700}
-  .info .tagline{margin:0 0 12px;color:var(--muted);font-size:15px}
-  .info ul{margin:0 0 14px;padding-left:18px;color:#374151;font-size:14.5px}
-  .info li{margin:3px 0}
-  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
-  .tags span{font-size:12px;color:#52525b;background:#f1f0ec;border:1px solid var(--line);padding:3px 9px;border-radius:7px}
-  .actions{display:flex;flex-wrap:wrap;gap:10px}
-  .btn{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;
-    padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-  .btn:hover{text-decoration:none;border-color:#cfcdc7;background:#fafaf8}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
-  /* mock previews */
-  .preview--mouse{background:var(--mouse)}
-  .preview--mouse .scr{position:absolute;inset:14px;border:1px solid #334155;border-radius:8px;background:#111c34}
-  .preview--mouse .sel{position:absolute;left:34px;top:30px;width:150px;height:84px;border:2px dashed #38bdf8;border-radius:4px}
-  .preview--mouse .sel::before,.preview--mouse .sel::after{content:"";position:absolute;width:7px;height:7px;background:#38bdf8;border-radius:2px}
-  .preview--mouse .sel::before{left:-4px;top:-4px}.preview--mouse .sel::after{right:-4px;bottom:-4px}
-  .preview--mouse .tb{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:6px;
-    background:#0b1220;border:1px solid #334155;border-radius:9px;padding:6px 9px}
-  .preview--mouse .tb i{width:13px;height:13px;border-radius:3px;display:block}
-  .preview--yurun{background:#eef0f4}
-  .preview--yurun .win{position:absolute;inset:18px;background:#fff;border:1px solid #d8dbe2;border-radius:12px;padding:16px;box-shadow:0 8px 20px -14px rgba(0,0,0,.4)}
-  .preview--yurun .field{border:1px solid #d8dbe2;border-radius:9px;padding:11px 12px;color:#9aa1ad;font-size:13px}
-  .preview--yurun .pill{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;
-    background:var(--yurun);color:#fff;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:999px;display:flex;align-items:center;gap:7px}
-  .preview--yurun .pill .rec{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.1s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
-  .preview--rename{background:#f3f7ef}
-  .preview--rename .card{position:absolute;inset:16px;background:#fff;border:1px solid #dceae0;border-radius:12px;padding:14px}
-  .preview--rename .row{display:flex;align-items:center;gap:8px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:7px 0}
-  .preview--rename .old{color:#9aa1ad}.preview--rename .arr{color:#c4c9d2}.preview--rename .new{color:var(--rename);font-weight:600}
-  .preview--rename .row.dim{opacity:.5}
-  .preview--rename .chips{margin-top:10px;display:flex;gap:6px}
-  .preview--rename .chips span{font-size:11px;color:#3f6212;background:#e7f4dc;border-radius:6px;padding:2px 7px;font-family:ui-monospace,monospace}
-  /* journal */
-  .journal{margin:46px 0 10px;padding-top:30px;border-top:1px solid var(--line)}
-  .journal h3{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:700}
-  .journal .item{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid #efeee9}
-  .journal .date{font-size:12.5px;color:#9aa1ad;flex:0 0 92px;font-variant-numeric:tabular-nums}
-  .journal .item a{font-size:15.5px;color:var(--ink)}
-  .journal .more{margin-top:16px;font-weight:600}
-  /* footer */
-  footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;color:var(--muted);font-size:13.5px}
-  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  nav a{margin-left:28px;color:var(--muted);font-size:14px}
+  nav a:hover{color:var(--ink)}
+
+  /* Hero */
+  .hero{padding:96px 0 56px}
+  .hero .kicker{display:inline-block;font-size:12px;letter-spacing:.14em;font-weight:700;
+    color:var(--accent-ink);background:#EAF7EE;border:1px solid #CDECCF;padding:5px 12px;border-radius:999px;margin-bottom:22px}
+  .hero h1{font-size:54px;line-height:1.12;margin:0 0 18px;font-weight:800;letter-spacing:-1px}
+  .hero p{font-size:17px;color:var(--muted);margin:0;max-width:640px}
+  .hero .meta{margin-top:18px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#94A3B8}
+
+  /* 作品区 */
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}
+  .section-label{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--muted);margin:0}
+  .masonry{display:flex;gap:24px;align-items:flex-start;padding-bottom:24px}
+  .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:24px}
+
+  /* 产品卡（四张各自不同形式） */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 30px -12px rgba(15,23,42,.18)}
+  .card-top{display:flex;align-items:center;height:36px;margin-bottom:14px}
+  .card-name{font-size:22px;font-weight:800;margin:0 0 6px}
+  .card-name--big{font-size:30px;letter-spacing:-.5px;margin-bottom:14px}
+  .card-pitch{font-size:14px;color:var(--muted);margin:0 0 14px}
+  .card-minimal{font-size:17px;font-weight:600;color:var(--ink);margin:0 0 16px;line-height:1.5}
+  .card-points{list-style:none;margin:0 0 14px;padding:0;font-size:13px;line-height:1.7;color:#475569}
+  .card-points li{padding-left:16px;position:relative}
+  .card-points li::before{content:"—";position:absolute;left:0;color:#94A3B8}
+  .card-tags{font-size:12px;color:#94A3B8;margin:0 0 18px}
+  .card-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;
+    padding:10px 16px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:background .15s, border-color .15s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-ink);text-decoration:none}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:#CBD5E1;text-decoration:none}
+  /* 文字链接（非按钮形式） */
+  .text-link{display:inline-block;font-size:14px;font-weight:700;color:var(--accent-ink);
+    text-decoration:none;margin-top:4px}
+  .text-link:hover{text-decoration:underline}
+  .text-link--muted{color:var(--muted)}
+  .text-link--muted:hover{color:var(--ink)}
+
+  /* 图标型卡片（语润 / 雪哨） */
+  .card--icon{display:flex;flex-direction:column}
+  .card--icon .card-icon{margin:2px 0 14px}
+
+  /* ═════════════════ 四张产品卡独立设计 ═════════════════ */
+
+  /* ── Mouse4：截图取景框风格 ── */
+  .card--mouse4{background:#0F172A;color:#e2e8f0;border:none;padding:0;overflow:hidden}
+  .card--mouse4:hover{transform:translateY(-3px);box-shadow:0 14px 40px -12px rgba(15,23,42,.45)}
+  .mouse4-panel{padding:22px 22px 18px;display:flex;align-items:center;gap:16px}
+  .mouse4-shot{position:relative;width:62px;height:42px;flex:none;border-radius:5px;
+    background:linear-gradient(135deg,#1e293b 0%,#334155 60%,#1e293b 100%)}
+  .mouse4-shot .corner{position:absolute;width:11px;height:11px;border:2px solid #34d399}
+  .mouse4-shot .tl{top:-3px;left:-3px;border-right:none;border-bottom:none}
+  .mouse4-shot .tr{top:-3px;right:-3px;border-left:none;border-bottom:none}
+  .mouse4-shot .bl{bottom:-3px;left:-3px;border-right:none;border-top:none}
+  .mouse4-shot .br{bottom:-3px;right:-3px;border-left:none;border-top:none}
+  .mouse4-shot .cross{position:absolute;top:50%;left:50%;width:16px;height:16px;transform:translate(-50%,-50%)}
+  .mouse4-shot .cross::before,.mouse4-shot .cross::after{content:'';position:absolute;background:#34d399}
+  .mouse4-shot .cross::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+  .mouse4-shot .cross::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+  .mouse4-cap{font-size:13px;color:#94a3b8;line-height:1.55}
+  .mouse4-cap b{color:#f1f5f9;font-weight:600}
+  .mouse4-body{padding:0 22px 20px}
+  .mouse4-body h3{color:#f1f5f9;font-size:18px;font-weight:700;margin:14px 0 4px}
+  .mouse4-body p{color:#94a3b8;font-size:13px;margin:0 0 14px;line-height:1.5}
+  .mouse4-body .text-link{color:#34d399;font-size:13px}
+
+  /* ── RenamerX：批量重命名演示风格（高度锚定≈竖版照片） ── */
+  .card--rename{background:var(--surface);border:1px solid var(--line);padding:18px 20px 16px;
+    position:relative;overflow:hidden}
+  .card--rename::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;
+    background:linear-gradient(135deg,#dcfce7 0,#bbf7d0 100%);border-radius:50%;opacity:.5}
+  .rename-demo{background:#0F172A;border-radius:8px;padding:10px 12px;margin-bottom:10px;
+    font-family:"SF Mono",SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;font-size:11px;
+    position:relative;z-index:1}
+  .rename-row{display:flex;align-items:center;gap:6px;font-size:11px;margin-bottom:5px;white-space:nowrap;line-height:1.35}
+  .rename-row:last-child{margin-bottom:0}
+  .rename-row .rf{color:#64748B;text-decoration:line-through;flex:none}
+  .rename-row .ra{color:#16A34A;font-weight:700;flex:none}
+  .rename-row .rt{color:#34d399;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card--rename h3{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:0 0 2px;position:relative;z-index:1}
+  .card--rename .card-minimal{margin:0 0 8px;position:relative;z-index:1;font-size:15px}
+  .card--rename .text-link{position:relative;z-index:1;font-size:13px}
+  /* 「批量」爆炸强调（与"重命名"同行） */
+  .boom{display:inline-block;position:relative;font-size:20px;font-weight:900;color:#15803D;
+    padding:2px 10px;margin-right:3px;letter-spacing:.02em;vertical-align:middle;line-height:1.1}
+  .boom::before{content:'';position:absolute;inset:-5px -4px;z-index:-1;
+    background:radial-gradient(circle at 50% 50%,#bbf7d0 0%,#86efac 55%,#4ade80 100%);
+    clip-path:polygon(50% 0%,61% 22%,85% 12%,76% 38%,100% 50%,76% 62%,85% 88%,61% 78%,50% 100%,39% 78%,15% 88%,24% 62%,0% 50%,24% 38%,15% 12%,39% 22%);
+    transform:rotate(-8deg)}
+  /* one click 行：右对齐 + 鼠标点击动画 */
+  .rename-click{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 10px}
+  .oneclick{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  .click-mouse{position:relative;width:22px;height:28px;display:inline-flex;align-items:center;justify-content:center}
+  .click-mouse svg{display:block;animation:clickPress 1.6s ease-in-out infinite}
+  .click-ring{position:absolute;left:50%;top:60%;width:10px;height:10px;border:2px solid var(--accent);
+    border-radius:50%;transform:translate(-50%,-50%);opacity:0;animation:clickRipple 1.6s ease-out infinite}
+  @keyframes clickPress{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+  @keyframes clickRipple{0%{opacity:.7;width:6px;height:6px}100%{opacity:0;width:22px;height:22px}}
+
+  /* ── 语润：声音流动风格 ── */
+  .card--yurun{background:linear-gradient(165deg,#faf5ff 0,#f3e8ff 50%,#ede9fe 100%);
+    border:1px solid #e9d5ff;padding:26px 24px 22px;text-align:center}
+  .card--yurun:hover{transform:translateY(-3px);box-shadow:0 10px 30px -12px rgba(124,58,237,.18)}
+  .yurun-mic-wrap{display:inline-flex;align-items:flex-end;gap:3px;height:44px;margin-bottom:14px}
+  .yurun-mic-body{width:14px;height:28px;background:#7C3AED;border-radius:7px 7px 0 0;position:relative}
+  .yurun-mic-body::after{content:'';position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+    width:4px;height:7px;background:#7C3AED;border-radius:0 0 2px 2px}
+  .yurun-wave{display:flex;align-items:center;gap:2px;height:28px;margin-bottom:6px;padding-left:2px}
+  .yurun-bar{width:3px;background:#a78bfa;border-radius:2px;animation:yurunPulse 1.4s ease-in-out infinite}
+  .yurun-bar:nth-child(1){height:8px;animation-delay:0s}
+  .yurun-bar:nth-child(2){height:18px;animation-delay:.15s}
+  .yurun-bar:nth-child(3){height:12px;animation-delay:.3s}
+  .yurun-bar:nth-child(4){height:22px;animation-delay:.45s}
+  .yurun-bar:nth-child(5){height:10px;animation-delay:.6s}
+  @keyframes yurunPulse{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+  .yurun-title-row{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 4px}
+  .card--yurun h3{font-size:22px;font-weight:800;color:#4c1d95;margin:0}
+  .card--yurun .card-minimal{color:#6b21a8;font-size:15px;margin:0 0 16px}
+  .card--yurun .text-link{color:#7c3aed;font-weight:700}
+
+  /* ── 雪哨：交易终端风格（无名称，只有"抄作业的人"） ── */
+  .card--xue{background:var(--surface);border:1px solid var(--line);padding:0;overflow:hidden}
+  .xue-hero{padding:28px 24px 18px}
+  .xue-title{font-size:28px;font-weight:900;letter-spacing:-.5px;color:var(--ink);
+    margin:0 0 2px;line-height:1.15}
+  .xue-sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+  .xue-chart{background:#0F172A;padding:14px 16px 12px;border-top:1px solid var(--line)}
+  .xue-chart svg{display:block;width:100%;height:58px}
+  .xue-actions{padding:14px 24px 18px;display:flex;justify-content:flex-end}
+
+  /* ═════════════════ 横版锚定卡（矮卡，扁宽比例，横排精简） ═════════════════ */
+  /* 固定分配：Mouse4/语润→横版，RenamerX/雪哨→竖版。各自隐藏另一套 */
+  .card--mouse4.card--port,
+  .card--yurun.card--port{display:none}
+  .card--rename.card--land,
+  .card--xue.card--land{display:none}
+
+  .card--land{display:flex;align-items:center;gap:16px;padding:18px 20px;min-height:0}
+  .land-media{flex:none;width:74px;display:flex;align-items:center;justify-content:center}
+  .land-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .land-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .land-name{font-size:18px;font-weight:800;color:var(--ink);margin:0;line-height:1.2}
+  .land-pitch{font-size:13px;color:var(--muted);margin:0;line-height:1.45}
+  .land-sub{font-size:12px;color:var(--muted);margin:0}
+  .land-link{font-size:13px;font-weight:700;color:var(--accent-ink);margin-top:2px}
+  .land-link:hover{text-decoration:underline}
+
+  /* 横版·Mouse4：深色取景框横条 */
+  .card--land.card--mouse4{background:#0F172A;color:#e2e8f0;border:none}
+  .card--land.card--mouse4 .land-name{color:#f1f5f9}
+  .card--land.card--mouse4 .land-pitch{color:#94a3b8}
+  .card--land.card--mouse4 .land-link{color:#34d399}
+  .card--land.card--mouse4 .mouse4-shot{width:54px;height:38px}
+  .card--land.card--mouse4 .mouse4-shot .corner{width:9px;height:9px}
+  .card--land.card--mouse4 .mouse4-shot .cross{width:13px;height:13px}
+
+  /* 横版·RenamerX：批量演示横条 */
+  .card--land.card--rename .rename-onerow{display:flex;align-items:center;gap:8px;
+    font-family:"SF Mono",SFMono-Regular,Consolas,Menlo,monospace;font-size:12px;
+    background:#0F172A;border-radius:7px;padding:7px 11px;margin-top:2px;width:fit-content;max-width:100%}
+  .card--land.card--rename .rf{color:#64748B;text-decoration:line-through;flex:none}
+  .card--land.card--rename .ra{color:#16A34A;font-weight:700;flex:none}
+  .card--land.card--rename .rt{color:#34d399;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* 横版·语润：麦克风声波小横条 */
+  .card--land.card--yurun{background:linear-gradient(165deg,#faf5ff 0,#f3e8ff 100%);
+    border:1px solid #e9d5ff}
+  .card--land.card--yurun .yurun-mic-wrap{height:34px;margin:0}
+  .card--land.card--yurun .yurun-mic-body{width:11px;height:22px}
+  .card--land.card--yurun .yurun-wave{height:22px}
+  .card--land.card--yurun .yurun-bar:nth-child(1){height:7px}
+  .card--land.card--yurun .yurun-bar:nth-child(2){height:15px}
+  .card--land.card--yurun .yurun-bar:nth-child(3){height:10px}
+  .card--land.card--yurun .yurun-bar:nth-child(4){height:18px}
+  .card--land.card--yurun .yurun-bar:nth-child(5){height:9px}
+  .card--land.card--yurun .land-name{color:#4c1d95}
+  .card--land.card--yurun .land-pitch{color:#6b21a8}
+
+  /* 横版·雪哨：大字 + 横向压缩 K 线 */
+  .card--land.card--xue{background:var(--surface);border:1px solid var(--line)}
+  .card--land.card--xue .land-media{width:96px}
+  .card--land.card--xue .xue-mini-chart{width:96px;height:42px;background:#0F172A;border-radius:6px;padding:6px 8px}
+  .card--land.card--xue .xue-mini-chart svg{display:block;width:100%;height:30px}
+  .card--land.card--xue .land-name{font-size:20px;font-weight:900;letter-spacing:-.3px}
+  .card--land.card--xue .land-sub{margin-top:2px}
+  .card--land.card--xue .land-link{margin-top:4px}
+
+  /* 照片卡 — 极简：右下角日期，无装饰；亮照片黑字，暗照片白字 */
+  .photo{overflow:hidden;border-radius:10px;position:relative;transition:transform .2s ease}
+  .photo:hover{transform:translateY(-4px)}
+  .photo img{display:block;width:100%;height:auto;cursor:zoom-in}
+  .photo .cap{position:absolute;right:12px;bottom:10px;color:#fff;font-size:12px;font-weight:600;
+    letter-spacing:.04em;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+  .photo--light .cap{color:#0F172A;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+
+  /* 灯箱：点击照片看原图 */
+  .lightbox{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.92);
+    display:flex;align-items:center;justify-content:center;padding:40px;cursor:zoom-out}
+  .lightbox[hidden]{display:none}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+
+  .upload-card{display:flex;align-items:center;justify-content:center;min-height:150px;border:1.5px dashed var(--line);
+    border-radius:10px;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;background:var(--surface);transition:border-color .15s,color .15s}
+  .upload-card:hover{border-color:var(--accent);color:var(--accent-ink)}
+
+  /* 最近记录 */
+  .recent{padding:8px 0 56px}
+  .log-list{border-top:1px solid var(--line)}
+  .log-row{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:16px 4px;border-bottom:1px solid var(--line)}
+  .log-row:hover{background:#fff}
+  .log-left{display:flex;align-items:baseline;gap:16px;min-width:0}
+  .log-date{font-size:13px;color:#94A3B8;flex:none;font-variant-numeric:tabular-nums}
+  .log-title{font-size:16px;color:var(--ink)}
+  .log-arrow{color:var(--muted);flex:none}
+  .recent-all{display:inline-block;margin-top:20px;font-size:14px;font-weight:700;color:var(--accent-ink)}
+
+  /* 页脚 */
+  .site-footer{border-top:1px solid var(--line);background:var(--surface)}
+  .site-footer .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .site-footer span{font-size:13px;color:var(--muted)}
+  .site-footer a{font-size:13px;font-weight:700;color:var(--ink)}
+
+  /* 上传弹窗 */
+  .modal[hidden]{display:none}
+  .modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:rgba(15,23,42,.45);padding:20px}
+  .modal-box{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:24px;
+    box-shadow:0 24px 60px -20px rgba(15,23,42,.4)}
+  .modal-box h3{margin:0 0 8px;font-size:18px}
+  .modal-note{font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.6}
+  .modal-box label{display:block;font-size:13px;color:var(--muted);margin-bottom:14px}
+  .modal-box input{display:block;width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);
+    border-radius:8px;font-size:14px;font-family:inherit}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+  .modal-status{font-size:13px;color:var(--accent-ink);margin:14px 0 0;min-height:18px}
+
+  /* 响应式 */
   @media (max-width:720px){
-    .hero h1{font-size:32px}
-    .product{flex-direction:column;align-items:stretch;gap:18px;padding:20px}
-    .preview{flex:0 0 auto;width:100%;height:170px}
-    nav a{margin-left:16px}
+    .wrap{padding:0 20px}
+    .hero{padding:64px 0 40px}
+    .hero h1{font-size:34px}
+    .masonry{flex-direction:column}
+    .col{width:100%}
+    .section-head{flex-direction:column;align-items:flex-start;gap:12px}
   }
 </style>
 </head>
 <body>
+
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/">JohnWish1590</a>
+    <a class="brand" href="./">约翰祈祷<span class="dot">1590</span></a>
     <nav>
-      <a href="#products">产品</a>
+      <a href="#works">作品</a>
       <a href="blog.html">记录</a>
-      <a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main>
   <section class="hero">
-    <span class="kicker">独立开发者 · Indie Maker</span>
-    <h1>我做的小工具</h1>
-    <p>把每天的重复劳动，写成一次性的代码。下面三个是我自己天天在用的 Windows / 网页工具——能开源的开源，能网页跑的网页跑。</p>
+    <div class="wrap">
+      <span class="kicker">INDIE MAKER · PHOTOGRAPHER // 独立开发者 · 随手拍</span>
+      <h1>造物与拾光</h1>
+      <p>写代码把重复劳动变成一次性的事，举起手机把路过的光留住。这里是我天天在用的四个小工具，和那些不务正业的傍晚。</p>
+      <p class="meta">4 TOOLS + 随手拍 · WINDOWS / WEB / CHROME / iPhone · UPDATED 2026</p>
+    </div>
   </section>
 
-  <section class="products" id="products">
+  <section class="works" id="works">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-label">▍作品 / WORKS</h2>
+        <button class="btn btn-ghost" id="uploadBtn">＋ 上传照片</button>
+      </div>
+      <div class="masonry" id="masonry">
+        <div class="col" id="col1">
+          <!-- Mouse4：竖版设计（高卡） -->
+          <article class="card card--mouse4 card--port" data-href="https://github.com/JohnWish1590/Mouse4">
+            <div class="mouse4-panel">
+              <div class="mouse4-shot">
+                <span class="corner tl"></span><span class="corner tr"></span>
+                <span class="corner bl"></span><span class="corner br"></span>
+                <span class="cross"></span>
+              </div>
+              <div class="mouse4-cap"><b>跨屏高清截图</b><br>双击空白处返回上一层</div>
+            </div>
+            <div class="mouse4-body">
+              <h3>Mouse4</h3>
+              <p>截图利器 · 文件管理增强</p>
+              <a class="text-link" href="https://github.com/JohnWish1590/Mouse4" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
 
-    <article class="product">
-      <div class="preview preview--mouse">
-        <div class="scr">
-          <div class="sel"></div>
-          <div class="tb"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#3b82f6"></i></div>
-        </div>
-      </div>
-      <div class="info">
-        <h2>Mouse4</h2>
-        <p class="tagline">鼠标增强 + 跨屏高清截图</p>
-        <ul>
-          <li>资源管理器空白处双击，直接返回上一级</li>
-          <li>Ctrl+1 跨屏截图，混合 DPI 物理像素级清晰，自带标注</li>
-          <li>右键空白处一键把剪贴板图片存进文件夹</li>
-        </ul>
-        <div class="tags"><span>Python</span><span>PyQt6</span><span>PyInstaller</span><span>Windows</span></div>
-        <div class="actions">
-          <a class="btn primary" href="https://github.com/JohnWish1590/Mouse4" target="_blank" rel="noopener">GitHub 仓库 →</a>
-          <a class="btn" href="https://github.com/JohnWish1590/Mouse4/releases" target="_blank" rel="noopener">下载 Release</a>
-        </div>
-      </div>
-    </article>
+          <!-- Mouse4：横版设计（矮卡，横排精简） -->
+          <article class="card card--mouse4 card--land" data-href="https://github.com/JohnWish1590/Mouse4">
+            <div class="land-media">
+              <div class="mouse4-shot">
+                <span class="corner tl"></span><span class="corner tr"></span>
+                <span class="corner bl"></span><span class="corner br"></span>
+                <span class="cross"></span>
+              </div>
+            </div>
+            <div class="land-body">
+              <div class="land-row"><h3 class="land-name">Mouse4</h3></div>
+              <p class="land-pitch">跨屏高清截图 · 双击空白处返回上一层</p>
+              <a class="land-link" href="https://github.com/JohnWish1590/Mouse4" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
 
-    <article class="product">
-      <div class="preview preview--yurun">
-        <div class="win">
-          <div class="field">在这里输入…</div>
-          <div class="pill"><span class="rec"></span>正在录音 · 润色中</div>
-        </div>
-      </div>
-      <div class="info">
-        <h2>语润 Yurun</h2>
-        <p class="tagline">全局语音转写 + AI 润色输入</p>
-        <ul>
-          <li>按住反引号说话，松手自动转写并润色</li>
-          <li>润色后的文字直接填进任意软件的输入框</li>
-          <li>云端火山 / 本地 Whisper 双轨识别，悬浮药丸不打断工作</li>
-        </ul>
-        <div class="tags"><span>Python</span><span>Windows</span><span>AI 润色</span><span>语音识别</span></div>
-        <div class="actions">
-          <a class="btn primary" href="https://github.com/JohnWish1590/Yurun" target="_blank" rel="noopener">GitHub 仓库 →</a>
-        </div>
-      </div>
-    </article>
+          <div class="photo">
+            <img src="photos/IMG_20260702_080737.jpg" alt="2026-07-02" loading="lazy">
+            <div class="cap"><span class="date">2026-07-02</span></div>
+          </div>
 
-    <article class="product">
-      <div class="preview preview--rename">
-        <div class="card">
-          <div class="row"><span class="old">01.mp4</span><span class="arr">→</span><span class="new">平屋慢生活.E01.mp4</span></div>
-          <div class="row dim"><span class="old">02.mp4</span><span class="arr">→</span><span class="new">平屋慢生活.E02.mp4</span></div>
-          <div class="chips"><span>&lt;n&gt;</span><span>&lt;dir&gt;</span><span>&lt;r&gt;</span></div>
-        </div>
-      </div>
-      <div class="info">
-        <h2>RenamerX</h2>
-        <p class="tagline">纯网页批量重命名 · 零依赖 · 不上传</p>
-        <ul>
-          <li>改一个文件名，其余按规律自动套用</li>
-          <li>标签自动编号、引用父目录名、随机串</li>
-          <li>整页可存到本地双击打开，断网也能用</li>
-        </ul>
-        <div class="tags"><span>HTML</span><span>JavaScript</span><span>纯前端</span><span>隐私优先</span></div>
-        <div class="actions">
-          <a class="btn primary" href="https://johnwish1590.github.io/renamerx/" target="_blank" rel="noopener">在线使用 →</a>
-          <a class="btn" href="https://github.com/JohnWish1590/renamerx" target="_blank" rel="noopener">GitHub 仓库</a>
-        </div>
-      </div>
-    </article>
+          <!-- 雪哨：竖版设计（高卡，大标题 + K线带） -->
+          <article class="card card--xue card--port" data-href="https://github.com/JohnWish1590/xueqiu-watch/releases">
+            <div class="xue-hero">
+              <h3 class="xue-title">抄作业的人</h3>
+              <p class="xue-sub">新帖提醒 · Chrome 插件</p>
+            </div>
+            <div class="xue-chart">
+              <svg viewBox="0 0 200 58" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="14" y="34" width="15" height="20" rx="2" fill="#dc2626"/>
+                <rect x="48" y="26" width="15" height="28" rx="2" fill="#dc2626"/>
+                <rect x="82" y="20" width="15" height="34" rx="2" fill="#dc2626"/>
+                <rect x="116" y="12" width="15" height="42" rx="2" fill="#dc2626"/>
+                <rect x="150" y="6" width="15" height="48" rx="2" fill="#dc2626"/>
+                <polyline points="21,45 44,45 54,31 78,31 88,19 112,19 122,9 157,3" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="xue-actions">
+              <a class="btn btn-primary" href="https://github.com/JohnWish1590/xueqiu-watch/releases" target="_blank" rel="noopener">安装说明 →</a>
+            </div>
+          </article>
 
+          <!-- 雪哨：横版设计（矮卡，大字 + 横向压缩 K 线） -->
+          <article class="card card--xue card--land" data-href="https://github.com/JohnWish1590/xueqiu-watch/releases">
+            <div class="land-body">
+              <div class="land-row"><h3 class="land-name">抄作业的人</h3></div>
+              <p class="land-sub">新帖提醒 · Chrome 插件</p>
+              <a class="land-link" href="https://github.com/JohnWish1590/xueqiu-watch/releases" target="_blank" rel="noopener">安装说明 →</a>
+            </div>
+            <div class="land-media">
+              <div class="xue-mini-chart">
+                <svg viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="10" y="16" width="9" height="11" rx="1.5" fill="#dc2626"/>
+                  <rect x="34" y="12" width="9" height="15" rx="1.5" fill="#dc2626"/>
+                  <rect x="58" y="8" width="9" height="19" rx="1.5" fill="#dc2626"/>
+                  <rect x="82" y="4" width="9" height="23" rx="1.5" fill="#dc2626"/>
+                  <polyline points="14,24 28,24 34,16 50,16 56,10 72,10 78,5 108,2" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </article>
+
+          <div class="photo">
+            <img src="photos/IMG_20260715_193002.jpg" alt="2026-07-15" loading="lazy">
+            <div class="cap"><span class="date">2026-07-15</span></div>
+          </div>
+        </div>
+
+        <div class="col" id="col2">
+          <!-- RenamerX：竖版设计（高卡，三行演示） -->
+          <article class="card card--rename card--port" data-href="https://johnwish1590.github.io/renamerx/">
+            <div class="rename-demo">
+              <div class="rename-row"><span class="rf">IMG_001.jpg</span><span class="ra">→</span><span class="rt">旅行_001.jpg</span></div>
+              <div class="rename-row"><span class="rf">IMG_002.jpg</span><span class="ra">→</span><span class="rt">旅行_002.jpg</span></div>
+              <div class="rename-row"><span class="rf">IMG_003.jpg</span><span class="ra">→</span><span class="rt">旅行_003.jpg</span></div>
+            </div>
+            <h3>RenamerX</h3>
+            <p class="card-minimal"><span class="boom">批量</span>重命名</p>
+            <div class="rename-click">
+              <span class="oneclick">one click</span>
+              <span class="click-mouse" aria-hidden="true">
+                <svg width="22" height="28" viewBox="0 0 22 28" fill="none">
+                  <path d="M7 3 C7 1.6 8.4 1.6 11 1.6 C13.6 1.6 15 1.6 15 3 L15 16 C15 21 13 24 11 24 C9 24 7 21 7 16 Z" fill="#0F172A" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round"/>
+                  <line x1="11" y1="4" x2="11" y2="10" stroke="#fff" stroke-width="1.4"/>
+                  <rect x="9.4" y="5.4" width="3.2" height="4" rx="1" fill="#fff"/>
+                </svg>
+                <span class="click-ring"></span>
+              </span>
+            </div>
+            <a class="text-link" href="https://johnwish1590.github.io/renamerx/" target="_blank" rel="noopener">在线使用 ↗</a>
+          </article>
+
+          <!-- RenamerX：横版设计（矮卡，单行演示） -->
+          <article class="card card--rename card--land" data-href="https://johnwish1590.github.io/renamerx/">
+            <div class="land-media"><span class="rename-badge" style="position:static">批量</span></div>
+            <div class="land-body">
+              <div class="land-row"><h3 class="land-name">RenamerX</h3></div>
+              <div class="rename-onerow"><span class="rf">IMG_001.jpg</span><span class="ra">→</span><span class="rt">旅行_001.jpg</span></div>
+              <a class="land-link" href="https://johnwish1590.github.io/renamerx/" target="_blank" rel="noopener">在线使用 ↗</a>
+            </div>
+          </article>
+
+          <div class="photo">
+            <img src="photos/IMG_20260708_191238.jpg" alt="2026-07-08" loading="lazy">
+            <div class="cap"><span class="date">2026-07-08</span></div>
+          </div>
+
+          <div class="photo">
+            <img src="photos/IMG_20260725_193318.jpg" alt="2026-07-25" loading="lazy">
+            <div class="cap"><span class="date">2026-07-25</span></div>
+          </div>
+        </div>
+
+        <div class="col" id="col3">
+          <!-- 语润：竖版设计（高卡，居中） -->
+          <article class="card card--yurun card--port" data-href="https://github.com/JohnWish1590/Yurun">
+            <div class="yurun-mic-wrap">
+              <div class="yurun-mic-body"></div>
+              <div class="yurun-wave">
+                <div class="yurun-bar"></div><div class="yurun-bar"></div><div class="yurun-bar"></div>
+                <div class="yurun-bar"></div><div class="yurun-bar"></div>
+              </div>
+            </div>
+            <div class="yurun-title-row">
+              <h3>语润 Yurun</h3>
+            </div>
+            <p class="card-minimal">你张口，我成稿</p>
+            <a class="text-link" href="https://github.com/JohnWish1590/Yurun" target="_blank" rel="noopener">GitHub ↗</a>
+          </article>
+
+          <!-- 语润：横版设计（矮卡，横排） -->
+          <article class="card card--yurun card--land" data-href="https://github.com/JohnWish1590/Yurun">
+            <div class="land-media">
+              <div class="yurun-mic-wrap">
+                <div class="yurun-mic-body"></div>
+                <div class="yurun-wave">
+                  <div class="yurun-bar"></div><div class="yurun-bar"></div><div class="yurun-bar"></div>
+                  <div class="yurun-bar"></div><div class="yurun-bar"></div>
+                </div>
+              </div>
+            </div>
+            <div class="land-body">
+              <div class="land-row"><h3 class="land-name">语润 Yurun</h3></div>
+              <p class="land-pitch">你张口，我成稿</p>
+              <a class="land-link" href="https://github.com/JohnWish1590/Yurun" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </article>
+
+          <div class="photo">
+            <img src="photos/IMG_20260710_195947.jpg" alt="2026-07-10" loading="lazy">
+            <div class="cap"><span class="date">2026-07-10</span></div>
+          </div>
+
+          <div class="photo">
+            <img src="photos/IMG_20260802_185132.jpg" alt="2026-08-02" loading="lazy">
+            <div class="cap"><span class="date">2026-08-02</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="journal">
-    <h3>最近记录</h3>
-    <div class="item">
-      <span class="date">2026-01-21</span>
-      <a href="wei-liao-sheng-xia-05-miaowo-da-gai-hua-diao-liao-50-ge-xiao-shimouse4-kai-fa-fu-pan.html">为了省下 0.5 秒，我大概花掉了 50 个小时：Mouse4 开发复盘</a>
+  <section class="recent">
+    <div class="wrap">
+      <h2 class="section-label">▍最近记录 / RECENT</h2>
+      <div class="log-list">
+        <a class="log-row" href="yurun-kaifa-fupan.html">
+          <span class="log-left"><span class="log-date">2026-08-16</span><span class="log-title">语润 Yurun 开发记：致敬 Cindy 与 dash，以及一场和 5.3 秒的拉锯</span></span>
+          <span class="log-arrow">↗</span>
+        </a>
+        <a class="log-row" href="wei-liao-sheng-xia-05-miaowo-da-gai-hua-diao-liao-50-ge-xiao-shimouse4-kai-fa-fu-pan.html">
+          <span class="log-left"><span class="log-date">2026-01-21</span><span class="log-title">为了省下 0.5 秒，我大概花掉了 50 个小时：Mouse4 开发复盘</span></span>
+          <span class="log-arrow">↗</span>
+        </a>
+        <a class="log-row" href="wo-ru-he-yong-ai-zai-48-xiao-shi-nei-ba-python-jiao-ben-bian-chengge-ren-peng-bo-zhong-duan.html">
+          <span class="log-left"><span class="log-date">2026-01-04</span><span class="log-title">我如何用 AI 在 48 小时内把 Python 脚本变成「个人彭博终端」</span></span>
+          <span class="log-arrow">↗</span>
+        </a>
+      </div>
+      <a class="recent-all" href="blog.html">查看全部成长记录 →</a>
     </div>
-    <div class="item">
-      <span class="date">2026-01-04</span>
-      <a href="wo-ru-he-yong-ai-zai-48-xiao-shi-nei-ba-python-jiao-ben-bian-chengge-ren-peng-bo-zhong-duan.html">我如何用 AI 在 48 小时内把 Python 脚本变成"个人彭博终端"</a>
-    </div>
-    <div class="item">
-      <span class="date">2026-08-16</span>
-      <a href="yurun-kaifa-fupan.html">语润 Yurun 开发记：致敬 Cindy 与 dash，以及一场和 5.3 秒的拉锯</a>
-    </div>
-    <a class="more" href="blog.html">查看全部成长记录 →</a>
   </section>
 </main>
 
-<footer>
+<footer class="site-footer">
   <div class="wrap">
-    <span>© 2026 JohnWish1590 · 独立开发者</span>
+    <span>© 2026 约翰祈祷1590 · 独立开发者</span>
     <a href="https://github.com/JohnWish1590" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </footer>
+
+<!-- 灯箱：点击照片看原图 -->
+<div class="lightbox" id="lightbox" hidden>
+  <img id="lightboxImg" src="" alt="原图">
+</div>
+
+<!-- 上传弹窗 -->
+<div class="modal" id="uploadModal" hidden>
+  <div class="modal-box">
+    <h3>上传照片</h3>
+    <p class="modal-note">照片会通过 GitHub API 发布到本仓库的 <code>photos/</code> 目录并写回 <code>photos.json</code>。Token 仅保存在你本次浏览的会话里（关标签页即清），<b>不会写进网站代码</b>。建议用只勾了本仓库 Contents 写权限的细粒度 Token。照片上只显示拍摄日期。</p>
+    <label>GitHub Token（ghp_ 或 fine-grained）
+      <input type="password" id="ghToken" placeholder="粘贴你的 Token" autocomplete="off">
+    </label>
+    <label>选择照片
+      <input type="file" id="photoFile" accept="image/*">
+    </label>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelUpload">取消</button>
+      <button class="btn btn-primary" id="confirmUpload">上传并发布</button>
+    </div>
+    <p class="modal-status" id="uploadStatus"></p>
+  </div>
+</div>
+
+<script src="app.js"></script>
 </body>
 </html>

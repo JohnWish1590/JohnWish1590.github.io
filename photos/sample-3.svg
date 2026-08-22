@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 357 360" width="357" height="360">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bbf7d0"/>
+      <stop offset="1" stop-color="#16a34a"/>
+    </linearGradient>
+  </defs>
+  <rect width="357" height="360" fill="url(#g3)"/>
+  <text x="178" y="174" font-family="sans-serif" font-size="16" fill="#14532d" text-anchor="middle">你的照片 · 占位</text>
+  <text x="178" y="198" font-family="sans-serif" font-size="12" fill="#166534" text-anchor="middle">中构图示例</text>
+</svg>
