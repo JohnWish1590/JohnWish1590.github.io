@@ -87,17 +87,6 @@
     }
   }
 
-  /* 获取列的估算高度（已有内容） */
-  function getColHeight(ci) {
-    return cols[ci].scrollHeight || cols[ci].offsetHeight || 0;
-  }
-
-  /* 找到当前最短的列索引 */
-  function shortestCol() {
-    var h0 = getColHeight(0), h1 = getColHeight(1), h2 = getColHeight(2);
-    return (h0 <= h1 && h0 <= h2) ? 0 : (h1 <= h2 ? 1 : 2);
-  }
-
   /* 渲染：把 HTML 写死的卡片 + 照片统一收集，按 data-h 估算高度，最矮列优先分配 */
   function render() {
     // 1. 收集所有需要动态分配的元素（HTML 写死的卡片 + 照片）
@@ -151,20 +140,22 @@
       cols[colIdx].appendChild(el);
     }
 
+    // 选最矮列；相等时优先靠右（打破左偏，避免阶梯）
     function shortestCol() {
-      var m = Math.min(colHeights[0], colHeights[1], colHeights[2]);
-      for (var i = 0; i < 3; i++) if (colHeights[i] === m) return i;
-      return 0;
+      var best = 0;
+      for (var i = 1; i < 3; i++) {
+        if (colHeights[i] < colHeights[best]) best = i;
+      }
+      return best;
     }
 
     function distribute() {
-      // 卡片 + 照片 混合成一个池，随机洗牌（保持整体随机错落感）
+      // 卡片 + 照片 混合成一个池
       var pool = items.concat(loaded.map(function (x) {
         return { el: photoCard(x.entry), h: x.h };
       }));
-      pool = shuffle(pool);
 
-      // 大的先放，贪心更准
+      // 大的先放，贪心更准（不再随机洗牌：随机只会让底部次序乱跳，落差不变）
       pool.sort(function (a, b) { return b.h - a.h; });
 
       for (var i = 0; i < pool.length; i++) {
