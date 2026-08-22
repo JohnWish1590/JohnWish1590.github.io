@@ -183,7 +183,7 @@
   .card--xue.card--port,
   .card--rename.card--port{aspect-ratio:3/4;display:flex;flex-direction:column}
   /* 横版照片：高度不超过列宽一半(≈半高卡) */
-  .photo img{max-height:calc((100vw - 80px - 48px) / 3 * 0.67);object-fit:cover}
+  /* 横版照片规则已废弃，照片统一 3/4 */
 
   .card--land{display:flex;align-items:center;gap:16px;padding:18px 20px;min-height:0}
   .land-media{flex:none;width:74px;display:flex;align-items:center;justify-content:center}
@@ -235,10 +235,11 @@
   .card--land.card--xue .land-sub{margin-top:2px}
   .card--land.card--xue .land-link{margin-top:4px}
 
-  /* 照片卡 — 极简：右下角日期，无装饰；亮照片黑字，暗照片白字 */
-  .photo{overflow:hidden;border-radius:10px;position:relative;transition:transform .2s ease}
+  /* 照片卡 — 与全高卡片完全同尺寸：3/4 比例 + object-fit cover */
+  .photo{overflow:hidden;border-radius:10px;position:relative;transition:transform .2s ease;
+    aspect-ratio:3/4}
   .photo:hover{transform:translateY(-4px)}
-  .photo img{display:block;width:100%;height:auto;cursor:zoom-in}
+  .photo img{display:block;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
   .photo .cap{position:absolute;right:12px;bottom:10px;color:#fff;font-size:12px;font-weight:600;
     letter-spacing:.04em;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
   .photo--light .cap{color:#0F172A;text-shadow:0 1px 2px rgba(255,255,255,.7)}
