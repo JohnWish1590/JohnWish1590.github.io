@@ -196,11 +196,10 @@
     lightboxImg.src = "";
   });
 
-  /* 记录卡弹窗：iframe 嵌原文 + 关闭钮 + 右下角日期 */
+  /* 记录卡弹窗：iframe 嵌原文 + 点击背景关闭 + 右下角日期 */
   var logbox = document.getElementById("logbox");
   var logboxFrame = document.getElementById("logboxFrame");
   var logboxDate = document.getElementById("logboxDate");
-  var logboxClose = document.getElementById("logboxClose");
   function openLog(card) {
     var src = card.getAttribute("data-article");
     var date = card.querySelector(".cap .date");
@@ -214,7 +213,10 @@
     logboxFrame.src = "";
     logboxDate.textContent = "";
   }
-  logboxClose.addEventListener("click", closeLog);
+  /* 点击弹窗背景（非 iframe 区域）关闭 */
+  logbox.addEventListener("click", function (e) {
+    if (e.target === logbox) closeLog();
+  });
 
   /* ---------- 随机名言（Hero 区） ---------- */
   var heroQuote = document.getElementById("heroQuote");

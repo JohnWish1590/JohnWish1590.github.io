@@ -270,10 +270,6 @@
   .logbox{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.92);
     display:flex;align-items:center;justify-content:center;padding:40px}
   .logbox[hidden]{display:none}
-  .logbox-close{position:fixed;top:24px;left:24px;z-index:72;background:#fff;color:var(--ink);
-    border:none;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;
-    box-shadow:0 6px 20px rgba(0,0,0,.3)}
-  .logbox-close:hover{background:#f1f5f9}
   .logbox-frame{width:min(820px,92vw);height:min(86vh,900px);background:#fff;border-radius:12px;overflow:hidden;
     box-shadow:0 30px 80px rgba(0,0,0,.5)}
   .logbox-frame iframe{width:100%;height:100%;border:none;display:block}
@@ -588,9 +584,8 @@
   <img id="lightboxImg" src="" alt="原图">
 </div>
 
-<!-- 记录卡弹窗：iframe 嵌原文（带关闭钮，右下角日期） -->
+<!-- 记录卡弹窗：iframe 嵌原文（点击背景关闭） -->
 <div class="logbox" id="logbox" hidden>
-  <button class="logbox-close" id="logboxClose" aria-label="返回">← 返回</button>
   <div class="logbox-frame">
     <iframe id="logboxFrame" src="" title="记录全文"></iframe>
   </div>
