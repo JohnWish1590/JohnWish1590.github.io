@@ -140,13 +140,14 @@
       cols[colIdx].appendChild(el);
     }
 
-    // 选最矮列；相等时优先靠右（打破左偏，避免阶梯）
+    // 选最矮列；多列相等时随机挑一个（避免每次刷新都是同一个固定排列）
     function shortestCol() {
-      var best = 0;
-      for (var i = 1; i < 3; i++) {
-        if (colHeights[i] < colHeights[best]) best = i;
+      var m = Math.min(colHeights[0], colHeights[1], colHeights[2]);
+      var candidates = [];
+      for (var i = 0; i < 3; i++) {
+        if (colHeights[i] === m) candidates.push(i);
       }
-      return best;
+      return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
     function distribute() {
@@ -155,7 +156,7 @@
         return { el: photoCard(x.entry), h: x.h };
       }));
 
-      // 大的先放，贪心更准（不再随机洗牌：随机只会让底部次序乱跳，落差不变）
+      // 大的先放，贪心更准
       pool.sort(function (a, b) { return b.h - a.h; });
 
       for (var i = 0; i < pool.length; i++) {
