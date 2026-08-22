@@ -170,13 +170,20 @@
   .xue-chart svg{display:block;width:100%;height:58px}
   .xue-actions{padding:14px 24px 18px;display:flex;justify-content:flex-end}
 
-  /* ═════════════════ 横版锚定卡（矮卡，扁宽比例，横排精简） ═════════════════ */
-  /* 固定分配：Mouse4/语润→横版，RenamerX/雪哨→竖版。各自隐藏另一套 */
-  .card--mouse4.card--port,
-  .card--yurun.card--port{display:none}
+  /* ═════════════════ 两种高度体系 ═════════════════ */
+  /* 全高(3:4)=竖版照片/记录卡/雪哨/RenamerX · 半高(3:2)=Mouse4/语润/横版照 */
+  .card--mouse4.card--land,
+  .card--yurun.card--land{display:none}
   .card--rename.card--land,
   .card--xue.card--land{display:none}
-  /* 记录卡：用户指定全部走竖版（与竖版照片同尺寸），不再设计横版 */
+  /* 半高卡：Mouse4 / 语润 竖版 = 照片一半高度 */
+  .card--mouse4.card--port,
+  .card--yurun.card--port{aspect-ratio:3/2}
+  /* 全高卡：雪哨 / RenamerX 竖版 = 竖版照片同高 */
+  .card--xue.card--port,
+  .card--rename.card--port{aspect-ratio:3/4}
+  /* 横版照片：高度不超过列宽一半(≈半高卡) */
+  .photo img{max-height:calc((100vw - 80px - 48px) / 3 * 0.67);object-fit:cover}
 
   .card--land{display:flex;align-items:center;gap:16px;padding:18px 20px;min-height:0}
   .land-media{flex:none;width:74px;display:flex;align-items:center;justify-content:center}
@@ -247,6 +254,11 @@
   .log-cover--terminal{background:linear-gradient(160deg,#052e2b,#0d3b35);color:#ccfbf1}
   .log-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.7}
   .log-cover--yurun .log-kicker{color:#7c3aed}
+  /* 顺口溜气泡文字（无框，干净排版） */
+  .log-bubble{text-align:center;padding:12px 16px 8px}
+  .log-bubble p{margin:0 0 5px;font-size:14px;font-weight:700;color:#4c1d95;line-height:1.55;
+    font-family:"Sarasa Gothic SC",sans-serif}
+  .log-bubble p:last-child{margin-bottom:0}
   .log-body{padding:14px 16px 16px;flex:none}
   .log-title{font-size:18px;font-weight:800;margin:0 0 4px;color:var(--ink);letter-spacing:-.3px}
   .log-desc{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
@@ -422,9 +434,14 @@
           <!-- 记录卡 1 · 语润开发记（竖版） -->
           <article class="card card--log card--port" data-article="yurun-kaifa-fupan.html">
             <div class="log-cover log-cover--yurun" style="flex-direction:column;justify-content:center;position:relative">
-              <span class="log-kicker" style="position:absolute;top:16px;left:18px">DEV LOG · 2026-08-16</span>
-              <svg width="160" height="100" viewBox="0 0 180 120" style="margin:20px auto 8px"><rect x="6" y="14" width="168" height="74" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/><path d="M40 88 L40 108 L66 88 Z" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/><text x="90" y="46" font-size="15" font-family="sans-serif" fill="#4c1d95" text-anchor="middle" font-weight="700">八百标兵奔北坡</text><text x="90" y="72" font-size="15" font-family="sans-serif" fill="#4c1d95" text-anchor="middle" font-weight="700">炮兵并排北边跑</text></svg>
-              <svg width="58" height="78" viewBox="0 0 90 120" style="align-self:flex-start;margin-left:16px;margin-top:auto"><rect x="38" y="20" width="14" height="44" rx="7" fill="#7c3aed"/><rect x="34" y="62" width="22" height="6" rx="3" fill="#7c3aed"/><path d="M30 76 Q45 70 60 76 L60 84 Q45 78 30 84 Z" fill="#7c3aed"/><rect x="43" y="88" width="4" height="22" rx="2" fill="#7c3aed"/><rect x="33" y="110" width="24" height="4" rx="2" fill="#7c3aed"/></svg>
+              <span class="log-kicker" style="position:absolute;top:14px;left:18px">DEV LOG · 2026-08-16</span>
+              <div class="log-bubble" style="margin:28px 20px 6px">
+                <p>八百标兵奔北坡，</p>
+                <p>炮兵并排北边跑。</p>
+                <p>炮兵怕把标兵碰，</p>
+                <p>标兵怕碰炮兵炮！</p>
+              </div>
+              <svg width="48" height="64" viewBox="0 0 90 120" style="align-self:flex-start;margin-left:18px;margin-bottom:12px"><rect x="38" y="20" width="14" height="44" rx="7" fill="#7c3aed"/><rect x="34" y="62" width="22" height="6" rx="3" fill="#7c3aed"/><path d="M30 76 Q45 70 60 76 L60 84 Q45 78 30 84 Z" fill="#7c3aed"/><rect x="43" y="88" width="4" height="22" rx="2" fill="#7c3aed"/><rect x="33" y="110" width="24" height="4" rx="2" fill="#7c3aed"/></svg>
             </div>
             <div class="log-body">
               <h3 class="log-title">语润 Yurun 开发记</h3>
