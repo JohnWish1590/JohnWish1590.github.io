@@ -107,3 +107,10 @@ $$('dialog').forEach(dialog => {
         e.clientY < rect.top || e.clientY > rect.bottom)) dialog.close();
   });
 });
+
+// Count one view per public homepage load. Local previews and sub-sites are excluded.
+if (location.origin === 'https://johnwish1590.github.io' &&
+    ['/', '/index.html'].includes(location.pathname)) {
+  fetch('https://johnwish-site-visits.johnwish1590.workers.dev/visit', { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true })
+    .catch(() => {}); // Statistics must never block the page.
+}
