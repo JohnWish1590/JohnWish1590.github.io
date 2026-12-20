@@ -1,27 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="https://JohnWish1590.github.io/sitemap.xsl"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-<url>
-<loc>https://JohnWish1590.github.io/</loc>
-</url>
-<url>
-<loc>https://JohnWish1590.github.io/wei-liao-sheng-xia-05-miaowo-da-gai-hua-diao-liao-50-ge-xiao-shimouse4-kai-fa-fu-pan.html</loc>
-<lastmod>2026-01-21T19:39:09+08:00</lastmod>
-</url>
-<url>
-<loc>https://JohnWish1590.github.io/wo-ru-he-yong-ai-zai-48-xiao-shi-nei-ba-python-jiao-ben-bian-chengge-ren-peng-bo-zhong-duan.html</loc>
-<lastmod>2026-01-04T21:04:10+08:00</lastmod>
-<image:image>
-<image:loc>https://JohnWish1590.github.io/media/posts/1/ScreenShot_2026-01-04_204330_211.png</image:loc>
-<image:title><![CDATA[]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://JohnWish1590.github.io/media/posts/1/ScreenShot_2026-01-04_204706_232.png</image:loc>
-<image:title><![CDATA[]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://JohnWish1590.github.io/media/posts/1/ScreenShot_2026-01-04_205139_708.png</image:loc>
-<image:title><![CDATA[]]></image:title>
-</image:image>
-</url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://johnwish1590.github.io/</loc></url>
 </urlset>
